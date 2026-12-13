@@ -24,3 +24,5 @@ const restored = T.replay(saved)
 ```
 
 Seats run south, east, north, west. Even seats are team 0. The referee handles hidden cards. The policy receives a limited player view through T.perspective. Easy samples generated legal options, Medium emphasizes immediate strength, and Hard weighs points, partnership, trump expense, pairs and public information. The search samples some complex combinations and restricts suggested throws to conservative attempts. Recorded moves and decision evidence drive replay.
+
+In playtest 0.2.1, the current declarer can reinforce a single only with the matching level pair in the original suit. Another seat can challenge with a level pair of another suit. Historical replays retain their original declarations.

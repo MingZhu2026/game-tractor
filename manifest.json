@@ -1,6 +1,6 @@
 {
   "name": "Tractor",
-  "version": "0.2.0-playtest",
+  "version": "0.2.1-playtest",
   "run": "RUN-0005",
   "factoryCommit": "322a8df264176a42e47d77894c41fc53ed6be052",
   "input": "BRIEF.md",

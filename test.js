@@ -40,3 +40,29 @@ console.log('Tractor rules and offline replay tests passed.')
  const spare={...follow,hand:hand.concat([2,56])}
  assert.deepEqual(T.policy(spare,'hard').cards,[2,56])
 }
+
+// Seed 7324140, deal 3 begins at North at level 4.
+{
+ const game=T.create({seed:'7324140'})
+ Object.assign(game,{round:2,banker:2,levels:[4,2],phase:'settle',results:[{next:2}]})
+ T.step(game)
+ while(game.dealt<60) T.step(game)
+ assert.deepEqual(game.declared,{seat:1,cards:[15],dealt:16})
+ assert.equal(game.turn,1)
+ assert.throws(()=>T.act(game,[41,95]),/selfSuit/)
+ assert.equal(game.trump,1)
+ for(const phase of ['deal','final']){
+  const v={...T.perspective(game),phase}
+  assert.deepEqual(T.declarations(v),[[]])
+  for(const level of ['easy','medium','hard']) assert.deepEqual(T.policy(v,level).cards,[])
+  const both={...v,hand:[15,69,41,95]}
+  assert.deepEqual(T.declarations(both),[[],[15,69]])
+  assert.equal(T.validate(both,[69,15]),'')
+  assert.equal(T.validate(both,[41,95]),'selfSuit')
+  const other={...v,seat:3}
+  assert.equal(T.validate(other,[41,95]),'')
+  assert.equal(T.validate({...both,declared:{seat:3,cards:[41,95]}},[15,69]),'stronger')
+ }
+ T.step(game)
+ assert.equal(game.trump,1)
+}

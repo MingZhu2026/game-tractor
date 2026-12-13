@@ -65,7 +65,7 @@ function status(){
  if(waiting)return who(g.last.winner)+t(' won the trick','赢墩')+' · '+g.last.points+t(' pts','分')
  if(thinking)return who(g.turn)+' · '+phaseLabel(g.phase)
  if(g.phase==='bury')return t('Choose 8 to bury','选择八张扣底')+' · '+selected.length+'/8'
- if(g.phase==='deal'||g.phase==='final')return (g.phase==='final'?t('Final call','最后叫主'):t('Deal','发牌')+' '+g.dealt+'/100')+' · '+(g.declared?t('Challenge with a pair','用对子反主'):t('Declare trump or pass','叫主或过'))
+ if(g.phase==='deal'||g.phase==='final')return (g.phase==='final'?t('Final call','最后叫主'):t('Deal','发牌')+' '+g.dealt+'/100')+' · '+(g.declared?.seat===0?t('Reinforce '+suit(g.trump)+' or pass',suit(g.trump)+' 自保或过'):g.declared?t('Challenge with a pair','用对子反主'):t('Declare trump or pass','叫主或过'))
  if(g.phase!=='play')return phaseLabel(g.phase)
  if(g.lead)return t('Follow','跟牌')+' '+suit(g.lead.s)+' · '+shape(g.lead.shape)+' · '+selected.length+'/'+g.trick[0].cards.length
  if(!selected.length)return t('Your lead','请领出')
@@ -93,7 +93,7 @@ function table(){
  const settings='<div class="stats">'+metric(t('Deal','牌局'),g.round)+metric(t('Level','级牌'),level(g.level))+metric(t('Trump','主牌'),deal&&!g.declared?'—':suit(g.trump))+metric(team(0),level(g.levels[0]))+metric(team(1),level(g.levels[1]))+metric(t('Challengers','闲家分'),g.captured+' / 80')+'</div>'
  const controls=end?btn('result',phaseLabel(g.phase),'gold'):waiting?btn('continue',t('Next trick','下一墩')+icon('next'),'gold'):thinking?'<span class="pending">•••</span>':
  labelIcon('hint','hint',t('Hint','建议'),false)+labelIcon('clear','undo',t('Clear','清空'))+(deal?btn('pass',t('Pass','过'),'plain'):'')+
- btn('commit',deal?(g.declared?t('Challenge','反主'):t('Declare','叫主')):phaseLabel(g.phase),'gold')
+ btn('commit',deal?(g.declared?.seat===0?t('Reinforce','自保'):g.declared?t('Challenge','反主'):t('Declare','叫主')):phaseLabel(g.phase),'gold')
  return '<div class="game">'+settings+'<div class="felt">'+medallion()+[1,2,3].map(seat).join('')+center+'</div>'+
  '<div class="rack"><div class="caption"><span></span><strong role="status">'+status()+'</strong><span>'+(g.banker===0?'♛ ':'')+t('You','你')+' · '+hand.length+'</span></div>'+
  '<div class="hand">'+handHTML+'</div><div class="controls">'+controls+'</div></div></div>'

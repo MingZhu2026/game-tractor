@@ -127,6 +127,7 @@ function validate(v,cs) {
     if(!cs.length) return ''
     if(cs.length>2||!cs.every(c=>suit(c)!==4&&rank(c)===v.level&&face(c)===face(cs[0]))) return 'level'
     if(cs.length<=(v.declared?.cards.length||0)) return 'stronger'
+    if(v.declared && v.declared.seat===v.seat && suit(cs[0])!==suit(v.declared.cards[0])) return 'selfSuit'
     return ''
   }
   if(v.phase==='bury') return cs.length===8?'':'eight'
@@ -145,7 +146,7 @@ function declarations(v) {
   const a=[[]]
   for(const c of v.hand) if(suit(c)!==4&&rank(c)===v.level) {
     if(!v.declared&&!a.some(m=>m.length===1&&face(m[0])===face(c))) a.push([c])
-    if(c<54&&v.hand.includes(c+54)&&v.declared?.cards.length!==2) a.push([c,c+54])
+    if(c<54&&v.hand.includes(c+54)&&!validate(v,[c,c+54])) a.push([c,c+54])
   }
   return a
 }
@@ -194,7 +195,9 @@ function settle(g,last) {
 function act(g,cards=[],why=null,recorded=null) {
   if(g.phase==='settle') {g.banker=g.results.at(-1).next;start(g,recorded?.deck);return}
   const err=validate(perspective(g),cards)
-  if(err) throw Error(err)
+  // Historical records can contain a pre-0.2.1 self-switch. Preserve their
+  // actual trump when replaying, without allowing new moves to switch.
+  if(err && !(err==='selfSuit' && recorded?.cards===cards)) throw Error(err)
   const seat=g.turn,event={phase:g.phase,seat,cards,why}
   g.logs.push(event)
   if(g.phase==='deal'||g.phase==='final') {

@@ -14,6 +14,7 @@ const names=cs=>cs.length?cs.map(cnCard).join(' '):t('Pass','不叫')
 const errorText=(err,g)=>({
  held:t('Choose only cards in your hand.','只能选择自己的手牌。'),
  level:t('Declare a single level card or an identical level pair.','请用一张级牌或相同的两张级牌叫主。'),
+ selfSuit:t('Reinforce your own call only with a pair in the original suit.','自保只能用原亮主花色的级牌对子，不能换花色。'),
  stronger:t('Only a pair can beat a single. Nothing beats a pair.','单张只能被对子反主，对子不能被反。'),
  eight:t('Select exactly 8 cards to bury.','请选择八张底牌。'),
  pick:t('Choose cards from your hand.','请选择手牌。'),
@@ -53,7 +54,7 @@ const whyText=(code,d=[])=>({
 })[code]||''
 function help() {
  return t(`<h3>Two against two</h3>You and Jin sit opposite. Play counterclockwise. Your levels start at 2 and advance independently to ace. Win by banking at ace and holding the other team below 80.
-<h3>Call trump</h3>Each of two decks includes both jokers. Receive 25 cards each. After each card the recipient can call with a level card or identical level pair. Only a pair beats a single, even your own. No jokers. Forced passes are automatic. After dealing, four consecutive passes end the final circuit. The final caller banks the first deal, or the first recipient if nobody calls. Later calls change only trump.
+<h3>Call trump</h3>Each of two decks includes both jokers. Receive 25 cards each. After each card the recipient can call with a level card or identical level pair. A pair beats a single. You may reinforce your own single only with a pair in the same suit while your call still stands. No jokers. Forced passes are automatic. After dealing, four consecutive passes end the final circuit. The final caller banks the first deal, or the first recipient if nobody calls. Later calls change only trump.
 <p>Without a call, use no trump suit or reveal the third card from the bottom, per setup. A revealed joker means no trump suit. The banker picks up all eight and locks away eight of 33.</p>
 <h3>Play a trick</h3>Gold marks trumps. High to low, big joker (BJ), small joker (SJ), trump level, other levels tied, then A–2 of trump suit skipping the level. Without a trump suit all levels tie. Ordinary suits skip the level too.
 <p>Banker leads a single, identical pair or tractor (consecutive pairs in one effective suit). At level 5, fours connect to sixes. Adjacent trump tiers connect, ties never do.</p>
@@ -62,7 +63,7 @@ function help() {
 <h3>Score</h3>Fives count 5, tens and kings 10. Only challengers’ captures count. If challengers take the last trick, add buried points ×2 for a single, ×4 for a pair, ×2 raised to (pair count + 1) for a tractor, or × twice the card count for a successful throw. Add bankers’ penalties and subtract challengers’ penalties once.
 <p>At 0 or below, bankers advance 3. At 5–35 advance 2, at 40–75 advance 1. Banker’s partner takes over. At 80+, the next player banks and their team advances once per full 40 above 80. Advancement stops at ace.</p>`,
  `<h3>双人合作</h3>你与对面金虎组队，逆时针出牌。双方从2级分别升到A。坐庄打A并让闲家得分低于80即获胜。
-<h3>叫主与扣底</h3>两副牌含大小王，每人25张。每发一张，收牌者可用单张级牌或相同级牌对子叫主。只能用对子反单张，可以自保。王不能叫主。无选择时自动过。发完再叫，连续四人过则结束。首局最后叫主者坐庄，无人叫主则首位收牌者坐庄，以后叫主只改主花色。
+<h3>叫主与扣底</h3>两副牌含大小王，每人25张。每发一张，收牌者可用单张级牌或相同级牌对子叫主。只能用对子反单张，本人只能在自己的亮主仍有效时，用原花色级牌对子自保，不能换花色。王不能叫主。无选择时自动过。发完再叫，连续四人过则结束。首局最后叫主者坐庄，无人叫主则首位收牌者坐庄，以后叫主只改主花色。
 <p>无人叫主时按设置无主或亮底部倒数第三张，亮出王则无主。庄家拿八张底牌，再从33张中扣八张，不可更改。</p>
 <h3>打牌</h3>金色标记主牌。主牌从大到小为大王、小王、主级牌、并列副级牌、主花色A到2跳过级牌。无主时所有级牌并列。副牌也跳过级牌。
 <p>庄家首出单张、相同对子或同花色连续对子组成的拖拉机。打5时4和6相连。相邻主牌级别可连，相同级别不可连。</p>
