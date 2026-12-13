@@ -333,6 +333,8 @@ function policy(v,difficulty='hard') {
   const led=v.lead, mine=v.seat%2
   const pending=led?sum(v.trick.flatMap(m=>m.cards)):0
   const partner=led&&winner(v)%2===mine
+  // Each adjacent pair link is valuable. Forced follows stay in the legal set.
+  const links=hard?[0,1,2,3,4].flatMap(s=>runs(v,same(v,v.hand,s),2)):[]
   const played=v.tricks.flatMap(t=>t.moves.flatMap(m=>m.cards))
   const known=new Set(played.concat(v.hand,v.buried))
   const bestInSuit=[0,1,2,3,4].map(s=>{
@@ -375,6 +377,12 @@ function policy(v,difficulty='hard') {
         }
         detail=[pending,split]
       }
+    }
+    if(hard&&links.length) {
+      const broken=links.some(run=>run.some(c=>cards.includes(c))&&!run.every(c=>cards.includes(c)))
+      if(broken) score-=led?32:120
+      else if(!led&&cards.length>=4) {score+=20;reason='tractorLead'}
+      if(broken&&led) reason='splitRun'
     }
     return {cards,score,reason,detail}
   }))

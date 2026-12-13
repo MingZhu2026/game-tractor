@@ -4,15 +4,15 @@ Open **index.html** in a modern browser. The single file contains the game, all 
 
 ## Play
 
-Choose each computer's difficulty, the fallback if nobody declares, and whether to allow throws. The seed repeats the same deal sequence for a given rules version and actions. Start a match, or simulate a complete recorded match with a Hard player in your seat. A simulation preserves a paused human match.
+Choose each computer's difficulty, the fallback if nobody declares, and whether to allow throws. The seed repeats the same deal sequence for a given rules version and actions. Start a match. Simulation is available only through the engine API.
 
-You sit at the bottom with Jin opposite. Forced passes happen automatically. Tap cards to select or deselect, then confirm with the gold button. The sort button groups pairs. Gold cards are trumps. Hint explains a candidate and lets you select it without playing. History shows declarations, tricks and scores. Tap the book for full rules. System reduced motion is respected.
+You sit at the bottom with Jin opposite. Forced passes happen automatically. Tap cards to select or deselect, then confirm with the gold button. Your hand stays grouped by effective suit with trumps first. Gold cards are trumps. Hint explains a candidate and lets you select it without playing. History shows declarations, tricks and scores. Tap the book for full rules. System reduced motion is respected.
 
-Menu returns to the lobby. Replays lists finished matches. Filter decisions by player, phase and deal. Use the arrows or slider to explore. Omniscient information and subsequent results are separate from the original decision. Export on the final screen saves JSON for use with the engine API.
+Choose Strategy review after each deal or in History to review completed deals. It opens on your partner’s plays. Select You for retrospective advice based on your hand at that point. Export includes completed deals only. Menu returns to the lobby. Replays lists finished matches. Filter decisions by player, phase and deal. Use the arrows or slider to explore. Omniscient information and subsequent results are separate from the original decision. Export after a deal saves JSON for use with the engine API.
 
 ## Source and tests
 
-Run `node build.js` to regenerate index.html from engine.js, art.js, copy.js, ui.js and style.css. Run `node test.js` for the dependency-free rules and replay checks. Node 20 or later is recommended.
+Run `node build.js` to regenerate index.html from engine.js, art.js, copy.js, ui.js and style.css. Run `node test.js` for the dependency-free rules and replay checks. Node 20 or later is recommended. Run `python browser_test.py` with Python Playwright and /usr/bin/chromium for the offline human-seat test.
 
 ```js
 const T = require('./engine')

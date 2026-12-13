@@ -1,7 +1,7 @@
 const app=document.querySelector('#app'), modal=document.querySelector('#modal')
 const seed=()=>Math.floor(Math.random()*9e6+1e6).toString()
-let simulated=false,g=null, selected=[], draft={bots:['hard','medium','hard','medium'],seed:seed(),fallback:'none',throws:false}
-let sound=storage.getItem('tractor-sound')!=='off',audio,timer,thinking=false,waiting=false,stopped=false,groupPairs=false,advice=null
+let g=null, selected=[], draft={bots:['hard','medium','hard','medium'],seed:seed(),fallback:'none',throws:false}
+let sound=storage.getItem('tractor-sound')!=='off',audio,timer,thinking=false,waiting=false,stopped=false,advice=null
 const key='tractor-v1-live', archive='tractor-v1-'
 const get=k=>{try{return JSON.parse(storage.getItem(k))}catch{return null}}
 const store=(k,v)=>{try{storage.setItem(k,JSON.stringify(v));return true}catch{return false}}
@@ -45,7 +45,7 @@ function home(){
  '<label>'+t('Compound throws','允许甩牌')+'<input id="throws" type="checkbox" '+(draft.throws?'checked':'')+'></label>'+
  '<label>'+t('Deal seed','发牌种子')+'<span><input inputmode="numeric" maxlength="12" aria-label="'+t('Deal seed','发牌种子')+'" value="'+draft.seed+'" id="seed">'+btn('dice',icon('dice'),'nav','aria-label="'+t('Random seed','随机种子')+'"')+'</span></label></div>'+
  btn('begin',t('Start match','开始比赛')+icon('next'),'gold full')+
- btn('sim',icon('play')+t('Simulate match','模拟比赛'),'sim full')+'</div></section>'
+ '</div></section>'
 }
 function draw(){
  document.documentElement.lang=zh?'zh-Hans':'en'
@@ -82,7 +82,6 @@ function table(){
  const last=!moves.length&&g.last&&!waiting?who(g.last.winner)+t(' won','赢墩')+' · '+g.last.points:''
  const center=deal||g.phase==='bury'?'<div class="deck"><div class="back">'+crest()+'</div><div>'+(g.reveal!==null?t('Revealed ','亮牌 ')+cnCard(g.reveal):g.declared?who(g.declared.seat)+' · '+names(g.declared.cards):t('No declaration','尚未叫主'))+'</div></div>':moves.map(m=>'<div class="move m'+m.seat+'">'+stack(m.cards)+'</div>').join('')+(last?'<div class="last">'+last+'</div>':'')
  const hand=g.hands[0], sorted=T.sorted(g,hand)
- if(groupPairs)sorted.sort((a,b)=>+hand.includes((b+54)%108)-+hand.includes((a+54)%108))
  let rows=[sorted]
  const max=innerWidth<550?12:innerWidth<960?18:28
  if(sorted.length>max) {
@@ -96,7 +95,7 @@ function table(){
  labelIcon('hint','hint',t('Hint','建议'),false)+labelIcon('clear','undo',t('Clear','清空'))+(deal?btn('pass',t('Pass','过'),'plain'):'')+
  btn('commit',deal?(g.declared?t('Challenge','反主'):t('Declare','叫主')):phaseLabel(g.phase),'gold')
  return '<div class="game">'+settings+'<div class="felt">'+medallion()+[1,2,3].map(seat).join('')+center+'</div>'+
- '<div class="rack"><div class="caption">'+labelIcon('sort','sort',groupPairs?t('By suit','按花色'):t('Pairs','对子'))+'<strong role="status">'+status()+'</strong><span>'+(g.banker===0?'♛ ':'')+t('You','你')+' · '+hand.length+'</span></div>'+
+ '<div class="rack"><div class="caption"><span></span><strong role="status">'+status()+'</strong><span>'+(g.banker===0?'♛ ':'')+t('You','你')+' · '+hand.length+'</span></div>'+
  '<div class="hand">'+handHTML+'</div><div class="controls">'+controls+'</div></div></div>'
 }
 function save(){
@@ -104,7 +103,7 @@ function save(){
  if(g.phase==='done') {
    if(g===savedMatch)return
    savedMatch=g
-   if(!simulated){resumable=null;storage.removeItem(key)}
+   resumable=null;storage.removeItem(key)
    const id=archive+Date.now()
    saveFailed=!store(id,data);if(saveFailed)toast(t('Storage full. Export this match.','存储已满，请导出本场比赛。'))
  }else{resumable=data;if(!store(key,data))toast(t('Local save failed.','本地保存失败。'))}
@@ -154,17 +153,25 @@ function summary(r){
  '<p>'+names(r.buried)+'</p>'+split(t('Bank penalties','庄家罚分'),'+'+r.penalties[side])+split(t('Challenger penalties','闲家罚分'),'−'+r.penalties[1-side])+
  split(t('Challenger score','闲家总分'),r.score)+[0,1].map(i=>split(team(i),level(r.before[i])+' → '+level(r.after[i]))).join('')
 }
+function reviewButtons(){
+ return btn('review',t('Strategy review','策略复盘'),'full plain')+btn('export',t('Export replay','导出回放'),'full')
+}
+// Never pass an unfinished deal to omniscient review or export.
+function completedDeals(){
+ const end=g.phase==='done'||g.phase==='settle'?g.logs.length:g.logs.findLastIndex(e=>e.phase==='start')
+ return {config:g.config,logs:g.logs.slice(0,end)}
+}
 function result(){
  const end=g.phase==='done'
  const r=g.results.at(-1)
  open(end?(g.winner===0?t('Your team wins','我方获胜'):t('Rivals win','对方获胜')):t('Deal ','牌局 ')+g.round,summary(r)+
  '<p>'+(end?t('Bank held at ace.','打A保庄成功。'):t('Next banker · ','下局庄家 · ')+who(r.next))+'</p>'+
- (end&&saveFailed?'<p>'+t('Could not save. Export before leaving.','无法保存，请在退出前导出回放。')+'</p>':'')+(end?btn('review',t('Review decisions','复盘决策'),'gold full')+btn('export',t('Export replay','导出回放'),'full')+btn('lobby',t('New match','新比赛'),'full'):btn('next',t('Next deal','下一局')+icon('next'),'gold full')))
+ (end&&saveFailed?'<p>'+t('Could not save. Export before leaving.','无法保存，请在退出前导出回放。')+'</p>':'')+reviewButtons()+(end?btn('lobby',t('New match','新比赛'),'full'):btn('next',t('Next deal','下一局')+icon('next'),'gold full')))
 }
 function history(){
  const mine=g.banker===0&&g.buried.length?'<p>'+t('Your bottom · ','你的底牌 · ')+names(g.buried)+'</p>':''
  const moves=ms=>ms.map(m=>split(who(m.seat),m.attempt?names(m.attempt)+' → '+names(m.cards)+' (−'+10*m.attempt.length+')':names(m.cards))).join('')
- open(t('Table history','牌局记录'),configText(g.config)+mine+
+ open(t('Table history','牌局记录'),configText(g.config)+(g.results.length?reviewButtons():'')+mine+
  split(t('Penalties','罚分'),team(0)+' '+g.penalties[0]+' · '+team(1)+' '+g.penalties[1])+
  (g.reveal===null?'':split(t('Revealed','亮牌'),cnCard(g.reveal)))+
  '<details><summary>'+t('Declaration history','叫主记录')+'</summary>'+
@@ -175,6 +182,10 @@ function history(){
  g.results.slice().reverse().map(r=>'<details><summary>'+t('Deal ','牌局 ')+r.round+'</summary>'+summary(r)+'</details>').join(''))
 }
 const configText=c=>'<p>'+t('Seed ','种子 ')+c.seed+' · '+(c.fallback==='none'?t('No trump fallback','默认无主'):t('Bottom reveal','亮底定主'))+' · '+(c.throws?t('Throws on','可甩牌'):t('Throws off','禁甩牌'))+'</p>'
+function humanReview(v){
+ const suggestion=T.policy(v,'hard')
+ return '<h3>'+t('Advisor · retrospective','复盘建议')+'</h3><p>'+t('Using only what you knew then','仅根据你当时可见的信息')+' · '+names(suggestion.cards)+'</p>'+analysisText(v,suggestion)
+}
 function analysisText(v,event) {
  const {why,cards}=event
  if(!why)return '<p>'+t('Human choice. No decision evidence recorded.','真人选择，无决策依据记录。')+'</p>'
@@ -196,9 +207,12 @@ function hint(){
  btn('selectAdvice',advice.cards.length?t('Select cards','选中建议牌'):t('Back to table','回到牌桌'),'gold full'))
 }
 let dataReview,reviewIndex=1,filterSeat=-1,filterPhase='',roundStarts=[]
-function loadReview(data){
+function loadReview(data,latest=false){
  dataReview=data;reviewIndex=1;filterSeat=-1;filterPhase=''
  roundStarts=data.logs.flatMap((m,i)=>m.phase==='start'?[i]:[])
+ filterSeat=2
+ filterPhase='play'
+ reviewIndex=roundStarts[latest?roundStarts.length-1:0]+1
  review()
 }
 function review(delta=0,round=null){
@@ -213,13 +227,14 @@ function review(delta=0,round=null){
  const later=T.replay(dataReview,roundStarts[r.round]||logs.length)
  const filters='<div class="filters"><select id="reviewSeat">'+choices([[-1,t('All seats','全部')],...[0,1,2,3].map(i=>[i,who(i)])],filterSeat)+'</select><select id="reviewPhase">'+choices([['',t('All moves','全部')],...['deal','final','bury','play'].map(p=>[p,phaseLabel(p)])],filterPhase)+'</select><select id="reviewRound">'+choices(roundStarts.map((_,i)=>[i+1,t('Deal ','牌局 ')+(i+1)]),r.round)+'</select></div>'
  const controls='<div class="filters">'+btn('prev',icon('prev'),'plain','aria-label="'+t('Previous','上一步')+'"')+'<input id="reviewRange" type="range" min="0" max="'+(indices.length-1)+'" value="'+pos+'" data-pos="'+pos+'">'+(pos+1)+'/'+indices.length+btn('forward',icon('next'),'plain','aria-label="'+t('Next','下一步')+'"')+'</div>'
- open(t('Decision replay','决策回放'),filters+(indices.length?controls+
+ open(t('Strategy review','策略复盘'),filters+(indices.length?controls+
  '<h3>'+who(event.seat)+' · '+phaseLabel(event.phase)+' · '+(event.why?difficulty(event.why.difficulty):t('Human','真人'))+'</h3>'+
  '<strong>'+names(event.cards)+'</strong>'+ (event.actual?' → '+names(event.actual)+' (−'+10*event.cards.length+')':'')+
  '<p>'+t('Hand','手牌')+' · '+names(T.sorted(r,v.hand))+'</p>'+
  (v.trick.length?v.trick.map(m=>split(who(m.seat),names(m.cards))).join(''):'')+
  split(t('Level · Trump','级牌 · 主花色'),level(r.level)+' · '+suit(r.trump))+
- analysisText(v,event)+
+ (event.why?analysisText(v,event):humanReview(v))+
+ (g&&g.phase==='settle'?btn('result',t('Back to deal result','返回本局结算'),'full plain'):'')+
  '<details><summary>'+t('Omniscient view','全知视角')+'</summary>'+r.hands.map((h,i)=>split(who(i),names(T.sorted(r,h)))).join('')+split(t('Original bottom','原始底牌'),names(r.deck.slice(100)))+'</details>'+
  '<details><summary>'+t('Later outcome','后续结果')+'</summary>'+summary(later.results.at(-1))+'</details>'+configText(r.config):'<p>'+t('No matching moves.','无匹配操作。')+'</p>'))
 }
@@ -231,14 +246,12 @@ function archives(){
  }).join('')||'<p>'+t('Finished matches are saved on this device.','已完成的比赛会保存在本设备。')+'</p>')
 }
 function lobby(){
- if(g&&!simulated) save()
+ if(g) save()
  clearTimeout(timer);selected=[];thinking=waiting=false;g=null;draft.seed=seed();draw()
 }
-function begin(sim){
- simulated=sim
+function begin(){
  if(!draft.seed)draft.seed=seed()
  waiting=false;selected=[];g=T.create(draft)
- if(sim){while(g.phase!=='done')T.step(g)}
  proceed()
 }
 document.addEventListener('input',e=>{if(e.target.id==='seed')draft.seed=e.target.value=e.target.value.replace(/[^0-9]/g,'')})
@@ -262,12 +275,12 @@ document.addEventListener('click',e=>{
  else if(a==='sound'){sound=!sound;pref('tractor-sound',sound?'on':'off');ding();draw()}
  else if(a==='dice'){draft.seed=seed();draw()}
  else if(a==='rules')open(t('How to play','玩法规则'),help())
- else if(a==='begin'||a==='sim'){
-  if(resumable&&a==='begin')open(t('Replace saved match?','替换未完成的比赛？'),btn('replace',t('Start over','重新开始'),'gold full'))
-  else begin(a==='sim')
+ else if(a==='begin'){
+  if(resumable)open(t('Replace saved match?','替换未完成的比赛？'),btn('replace',t('Start over','重新开始'),'gold full'))
+  else begin()
  }
- else if(a==='replace')begin(false)
- else if(a==='resume'){simulated=false;g=T.replay(resumable);proceed()}
+ else if(a==='replace')begin()
+ else if(a==='resume'){g=T.replay(resumable);proceed()}
  else if(a==='card'&&g&&!thinking&&!waiting&&g.turn===0){
   let c=+item.dataset.id
   selected=selected.includes(c)?selected.filter(x=>x!==c):selected.concat(c)
@@ -276,7 +289,6 @@ document.addEventListener('click',e=>{
   document.querySelector('.caption strong').textContent=status()
  }
  else if(a==='clear'){selected=[];draw()}
- else if(a==='sort'){groupPairs=!groupPairs;draw()}
  else if(a==='hint')hint()
  else if(a==='selectAdvice'){selected=advice.cards;draw()}
  else if(a==='pass')submit([])
@@ -288,11 +300,11 @@ document.addEventListener('click',e=>{
  else if(a==='lobby')lobby()
  else if(a==='archive')archives()
  else if(a.startsWith('archive-'))loadReview(get(a.slice(8)))
- else if(a==='review')loadReview(T.record(g))
+ else if(a==='review')loadReview(completedDeals(),true)
  else if(a==='forward')review(1)
  else if(a==='prev')review(-1)
  else if(a==='export'){
-  const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([JSON.stringify(T.record(g))],{type:'application/json'}));el.download='tractor-'+g.config.seed+'.json';el.click();setTimeout(()=>URL.revokeObjectURL(el.href),5000)
+  const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([JSON.stringify(completedDeals())],{type:'application/json'}));el.download='tractor-'+g.config.seed+'.json';el.click();setTimeout(()=>URL.revokeObjectURL(el.href),5000)
  }
  else if(a==='menu')open(t('Match','比赛'),configText(g.config)+[1,2,3].map(i=>split(who(i),difficulty(g.config.bots[i]))).join('')+
  btn('archive',t('Replays','回放'),'full plain')+btn('lobby',t('Return to lobby','返回大厅'),'gold full'))
@@ -300,4 +312,4 @@ document.addEventListener('click',e=>{
 draw()
 
 window.addEventListener('resize',()=>{if(g)draw()})
-window.addEventListener('pagehide',()=>{if(g&&!simulated)save()})
+window.addEventListener('pagehide',()=>{if(g)save()})

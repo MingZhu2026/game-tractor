@@ -26,3 +26,17 @@ for(let seed=1;seed<=8;seed++){
  assert.equal(match.hands.flat().length,0)
 }
 console.log('Tractor rules and offline replay tests passed.')
+
+// A pair of tens used to make Hard lead the nines separately to avoid
+// exposing twenty points, even when the whole tractor would go out.
+{
+ const hand=[7,61,8,62]
+ const v={...T.perspective(T.create({seed:'2417787'}),2),phase:'play',banker:0,trump:3,hand}
+ assert.deepEqual(T.policy(v,'hard').cards.slice().sort(),hand.slice().sort())
+ const follow={...v,lead:{s:0,shape:[2]},trick:[{seat:1,cards:[12,66]}]}
+ const forced=T.policy(follow,'hard').cards
+ assert.equal(forced.length,2)
+ assert.equal(T.validate(follow,forced),'')
+ const spare={...follow,hand:hand.concat([2,56])}
+ assert.deepEqual(T.policy(spare,'hard').cards,[2,56])
+}

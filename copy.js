@@ -38,6 +38,8 @@ const whyText=(code,d=[])=>({
  swap:t('Exchange the last discard with the next candidate.','将最后一张底牌换成下一张候选牌。'),
  master:t('No higher card of this suit is unaccounted for. A void player may still trump an ordinary suit.','已知该花色没有更大的牌在外。若为副牌，缺门者仍可能毙牌。'),
  safeThrow:t('Every component is at least as high as any unseen card in this suit. A complete trump response may still win.','每组都不低于该花色未知牌的最高点数，仍可能被完整主牌组合毙掉。'),
+ tractorLead:t('Lead connected pairs together to force a tractor response where possible.','连对一起领出，迫使能跟拖拉机的人跟出。'),
+ splitRun:t('This response breaks a tractor. The choice accounts for that cost after following suit and shape.','此跟牌会拆散拖拉机。先满足跟牌要求，再权衡拆牌代价。'),
  shape:t('A pair or tractor restricts qualifying responses. It spends multiple cards.','对子或拖拉机能限制对方争墩的牌型，但消耗多张手牌。'),
  draw:t('Banking with a high proportion of trumps favors drawing them.','坐庄且主牌占比较高，优先调主。'),
  probe:t('Lead cheaply, preserving stronger cards and pairs. This can give up the lead.','低成本试探，保留大牌和对子，可能失去出牌权。'),
