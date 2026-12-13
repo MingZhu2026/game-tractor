@@ -1,0 +1,1056 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tractor · 双升</title>
+<style>*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#edc88b;--ink:#092926;--ivory:#fff7df;--line:#faf1ce27;--dim:#bad3c6;font-family:Inter,"Avenir Next",Arial,sans-serif;color:var(--ivory);background:#092826;font-size:16px}
+body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 36% 40%,#1b6655,#10443e 46%,#092d2b 80%);isolation:isolate}
+body:before{content:"";position:fixed;inset:0;z-index:-1;opacity:.14;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='165' height='165'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.74' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' opacity='.9'/%3E%3C/svg%3E")}
+button,input,select{font:inherit;color:inherit;border:none}
+button,select,input[type=checkbox],input[type=range],summary{cursor:pointer;touch-action:manipulation}
+button{display:inline-flex;align-items:center;justify-content:center;font-weight:600;gap:.55em;background:none;min-height:42px;border-radius:10px;padding:.68em 1em;transition:background .2s,transform .16s,box-shadow .18s}
+button:hover{background:#ffffff13}
+button:active{transform:scale(.96)}
+:focus-visible{outline:3px solid #ffe6a8;outline-offset:3px}
+.icon{width:1.25em;height:1.25em;flex:none}
+.nav{padding:9px 12px;color:#d3e4d8;font-size:14px}
+.nav .icon{width:19px;height:19px}
+.gold{padding:.85em 1.5em;background:linear-gradient(#ffe1a4,#eabd74);box-shadow:0 3px 0 #ac7437,0 7px 22px #00191340;color:#17362d}
+.gold:hover{background:#ffde9f;box-shadow:0 3px 0 #b18042,0 7px 20px #ffdf831f}
+.plain{border:1px solid #c3dfd443}
+.full{width:100%;margin-top:12px}
+header,nav,.brand,.split,.bot,label,.options label>span,.filters,.controls,.dialoghead,.caption,.stats,.seat,.sub{display:flex;align-items:center}
+header{height:76px;padding:0 4vw;justify-content:space-between;background:#082e2bc9;border-bottom:1px solid var(--line)}
+.brand{font:italic bold 30px Georgia,serif;letter-spacing:-1px;gap:9px}
+.crest{width:42px;display:inline-flex;color:var(--gold)}
+nav{gap:5px}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:Georgia,"Times New Roman",serif;letter-spacing:-.03em}
+h2{font-size:34px;font-weight:500}
+h3{margin:20px 0 7px;color:var(--gold);font-size:18px}
+p{line-height:1.55;color:var(--dim);margin:12px 0}
+small{display:block;font-size:13px;color:var(--dim)}
+.lobby{display:grid;grid-template-columns:1.28fr 1fr;align-items:center;max-width:1160px;width:92vw;margin:auto;gap:5%;min-height:calc(100dvh - 76px);padding:32px 0}
+.panel,dialog{border:1px solid #c7d9b54f;background:linear-gradient(140deg,#16473f,#0c3531 78%);border-radius:24px;box-shadow:0 24px 70px #00171352,inset 0 1px #ffffff17}
+.panel{padding:28px 36px 15px}
+.panel h2{margin:5px 0 14px}
+.panel>.gold:first-child{margin-bottom:20px}
+.bot{gap:14px;padding:9px 0}
+.bot b{font-size:17px;line-height:1.4}
+.bot select{margin-left:auto;width:120px}
+.portrait{width:48px;border-radius:50%;box-shadow:0 0 0 2px #d9b97d}
+select,#seed{background:#092f2c;border:1px solid #88b5a45c;color:#fffbe7;border-radius:9px;padding:10px 12px;font-size:15px}
+.options{border-top:1px solid var(--line);padding:13px 0 7px;margin-top:11px}
+label{justify-content:space-between;min-height:49px;gap:6px;color:#d5e6dc}
+#seed{width:125px;letter-spacing:1px;font-variant-numeric:tabular-nums}
+input[type=checkbox]{appearance:none;width:46px;height:26px;border-radius:18px;background:#061f1e;border:1px solid #72a18c60;padding:3px;margin:0}
+input[type=checkbox]:before{content:'';display:block;width:18px;height:18px;border-radius:50%;background:#f6f4e9;transition:transform .15s}
+input:checked{background:#c89c53}
+input:checked:before{transform:translateX(20px)}
+.hero{text-align:center;position:relative;isolation:isolate}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;aspect-ratio:1;width:97%;left:1.5%;top:47%;transform:translateY(-50%);border:1px solid #e2c78b40;box-shadow:0 0 0 6px #0b33251a,0 0 0 7px #f6e2a723;z-index:-1}
+.hero:after{inset:47% 7% auto;width:86%;border:1px dashed #edc88b30;box-shadow:none}
+h1{font-size:clamp(94px,10vw,148px);line-height:1;font-style:italic;letter-spacing:-.065em;text-shadow:0 6px #0a372e,0 12px 28px #001d16;margin:.1em 0 .16em}
+.sub{font-size:15px;font-weight:600;letter-spacing:.32em;color:var(--gold);justify-content:center;gap:18px}
+.sub:before,.sub:after{content:"";width:54px;height:1px;background:var(--gold)}
+.fan{position:relative;width:100%;aspect-ratio:2;filter:drop-shadow(0 20px 15px #001b184d)}
+.heroCard{position:absolute;width:32%;aspect-ratio:.69;top:1%;left:34%;background:linear-gradient(135deg,#fffdf3,#f8e7c7);border-radius:7%;color:#172e32;transform-origin:50% 158%;transform:rotate(var(--rot));box-shadow:0 4px 7px #001c2170,inset 0 1px 0 #fff;animation:fan .6s ease-out}
+.heroCard:nth-child(3){z-index:3}
+.heroCard:nth-child(4){z-index:2}
+.heroCard:before{content:'';position:absolute;inset:4%;border:1px solid #c59550;outline:1px solid #c59550;outline-offset:3px;border-radius:5%}
+.heroCard b{position:absolute;top:6%;left:7%;line-height:1;font:700 clamp(21px,2.4vw,34px)/.94 Georgia,serif}
+.heroCard b:last-child{inset:auto 7% 6% auto;transform:rotate(180deg)}
+.heroCard em,.heroCard .medal,.heroCard .portrait,.felt>.medal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.heroCard em{font:normal 75px Georgia,serif}
+.heroCard .medal{width:94%}
+.heroCard .portrait{box-shadow:none;width:62%;border-radius:0}
+.red{color:#bd3234!important}
+@keyframes fan{from{transform:rotate(0)}}
+dialog{width:min(520px,95vw);padding:0;max-height:90dvh;color:var(--ivory);overflow:hidden}
+dialog::backdrop{background:#001510ac;backdrop-filter:blur(6px)}
+.dialoghead{justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
+.dialoghead h2{font-size:27px}
+.scroll{max-height:calc(90dvh - 80px);overflow:auto;padding:16px 24px 28px;line-height:1.5;overscroll-behavior:contain}
+.scroll h3:first-child{margin-top:0}
+.split{justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid var(--line)}
+.split span{color:var(--dim);flex:none}
+.split strong{text-align:right;overflow-wrap:anywhere}
+details{padding:12px 0}
+summary{color:var(--gold)}
+.filters{gap:6px;margin-bottom:12px}
+.filters select,.filters input{flex:1;min-width:0;accent-color:var(--gold)}
+#message{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#ffebc6;color:#372619;font-weight:600;box-shadow:0 4px 20px #05171566;max-width:90vw;width:max-content;border-radius:10px;padding:14px;pointer-events:none;opacity:0;transition:opacity .2s;z-index:9}
+#message.show{opacity:1}
+.game{height:calc(100dvh - 76px);min-height:570px;display:flex;flex-direction:column}
+.stats{max-width:920px;margin:12px auto 4px;width:92%;padding:12px 0;border-radius:16px;background:#06252280;border:1px solid var(--line)}
+.stats div{flex:1;text-align:center;border-right:1px solid var(--line)}
+.stats div:last-child{border:none;flex:1.2}
+.stats b{color:var(--gold);font-size:19px;line-height:1.4}
+.felt{flex:1;position:relative;max-width:1140px;width:96%;margin:10px auto 0;isolation:isolate}
+.felt:before,.felt:after{content:'';position:absolute;inset:11% 5% 2%;border:1px solid #e0c58240;border-radius:999px;z-index:-1}
+.felt:after{inset:calc(11% + 6px) calc(5% + 6px) calc(2% + 6px)}
+.felt>.medal{height:70%;opacity:.22;top:55%;z-index:-1}
+.seat{position:absolute;gap:12px;background:#10352f;border-radius:60px;padding:6px 18px 6px 6px;border:1px solid #d6c79970;box-shadow:0 5px 14px #05242255}
+.seat.active{box-shadow:0 0 0 2px #eed393,0 0 25px #e1bc6c52}
+.seat b{line-height:1.6}
+.p2{top:0;left:50%;transform:translateX(-50%)}
+.p3,.p1{top:52%;transform:translateY(-50%)}
+.p3{left:0}
+.p1{right:0}
+.deck,.last,.move{position:absolute;transform:translate(-50%,-50%);left:50%;top:55%;text-align:center}
+.back{width:84px;height:116px;margin:0 auto 18px;border:4px solid #fff5d6;border-radius:8px;background:repeating-linear-gradient(45deg,#9b3032 0 4px,#b13e43 4px 6px);box-shadow:0 2px #b79b77,0 4px #ffeaca,0 7px #b79b77,0 9px #ffeaca,0 12px 12px #05232360;display:grid;place-items:center}
+.rack{padding-bottom:16px}
+.caption{width:min(95%,930px);margin:auto;justify-content:space-between;color:var(--dim);font-size:14px}
+.caption strong{color:#fff4ce;font-size:18px;text-align:center}
+.hand{--cw:clamp(68px,6.6vw,99px);padding:17px 0 10px}
+.row{display:flex;justify-content:center;margin:0 auto;width:100%;--space:min(calc(var(--cw)*.92),calc((96vw - var(--cw))/max(1,var(--n) - 1)))}
+.row+.row{margin-top:calc(var(--cw)*-.46)}
+.card{position:relative;width:var(--cw);height:calc(var(--cw)*1.4);flex:none;border:1px solid #ddd4be;background:linear-gradient(135deg,#fffdf6,#fff6e6);color:#162936;border-radius:calc(var(--cw)*.09);box-shadow:-2px 2px 6px #06271f4f;display:block;padding:0;font:700 calc(var(--cw)*.28)/.95 Georgia,serif;text-align:center;user-select:none}
+.card:not(:last-child){margin-right:calc(var(--space) - var(--cw))}
+.card b{position:absolute;top:6%;left:6%;min-width:24%}
+.card i{display:block;font-style:normal;font-size:1.12em}
+.card em{font:normal calc(var(--cw)*.65) Georgia,serif;position:absolute;inset:auto 4% 2% auto}
+.card small{position:absolute;top:4%;right:7%;font-size:.7em;color:#ad7a24}
+.card.trump{background:linear-gradient(130deg,#ffecba,#fffcf2);border-color:#d5a840;box-shadow:inset 0 5px #eabc52,-2px 2px 6px #06271f4f}
+.card.joker b{font-family:Arial,sans-serif;font-size:.77em}
+.card:hover{background:#ffe6a8}
+.card.picked{transform:translateY(-16px);background:#ffe193;box-shadow:inset 0 0 0 3px #e79a16,-3px 4px 10px #051e1780}
+.controls{justify-content:center;gap:12px;min-height:54px}
+.controls .gold{min-width:156px}
+.stack{display:flex;--cw:clamp(43px,7.5vh,75px);--space:min(calc(var(--cw)*.57),calc(16vw/max(1,var(--n) - 1)));animation:deal .22s ease-out}
+.m2{top:34%}
+.m0{top:82%}
+.m3{left:32%}
+.m1{left:68%}
+@keyframes deal{from{opacity:0;transform:translateY(8px)}}
+@media(max-width:950px){
+.lobby{gap:2%;grid-template-columns:1fr 1fr}
+.panel{padding:22px}
+.wide{display:none}
+.nav{padding:9px}
+.sub{font-size:12px}
+.seat:not(.p2){flex-direction:column;padding:10px 5px;border-radius:22px;min-width:86px;text-align:center;gap:4px}
+}
+@media(max-width:740px){
+header{height:58px;padding:0 12px}
+.brand{font-size:23px;gap:4px}
+.crest{width:33px}
+nav{gap:0}
+.nav{padding:8px;min-width:34px}
+.lobby{display:flex;flex-direction:column;padding:20px 0;width:min(92vw,435px);gap:20px}
+.hero{display:flex;align-items:center;flex-wrap:wrap;width:100%;justify-content:center;gap:0 9px}
+.hero:before,.hero:after{display:none}
+.fan{width:36%}
+.heroCard b{font-size:8px}
+.heroCard em{font-size:24px}
+h1{font-size:clamp(48px,14vw,70px);margin:0}
+.sub{width:100%;font-size:10px;margin-top:10px}
+.panel{width:100%;padding:20px 22px 10px}
+.panel h2{font-size:27px;margin-top:0}
+.panel .portrait{width:40px}
+.bot{padding:7px 0}
+.bot b{font-size:16px}
+.options{font-size:15px}
+.game{height:calc(100dvh - 58px);min-height:580px}
+.stats{margin:7px auto 0;width:98%;padding:7px 0}
+.stats small,.seat small{font-size:11px}
+.stats b{font-size:15px}
+.felt{margin:6px auto 0;width:98%}
+.portrait{width:35px}
+.seat{gap:8px;font-size:13px;padding:4px 12px 4px 4px}
+.seat:not(.p2){min-width:64px;padding:6px 3px}
+.caption{font-size:12px;width:97%}
+.caption strong{font-size:14px}
+.hand{--cw:clamp(49px,13vw,65px);padding-top:14px}
+.row+.row{margin-top:calc(var(--cw)*-.38)}
+.controls{gap:5px;min-height:48px}
+.controls .gold{min-width:104px;padding:13px 18px}
+.rack{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.stack{--cw:clamp(34px,5.8vh,50px);--space:min(calc(var(--cw)*.5),calc(12vw/max(1,var(--n) - 1)))}
+.m3{left:29%}
+.m1{left:71%}
+.m2{top:32%}
+.m0{top:80%}
+.card.picked{transform:translateY(-12px)}
+.deck{font-size:14px}
+.back{width:58px;height:80px}
+}
+@media(max-width:400px){.nav{padding:6px}.brand{font-size:20px}.stats small{font-size:10px}.caption strong{font-size:13px}.scroll{padding:12px 16px 25px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+button.card{transition:transform .15s}
+.stack{animation-name:arrive}
+@keyframes arrive{from{opacity:.65;transform:translateY(8px)}}
+@media(min-width:741px){.fan{width:94%;margin:0 auto 5%}.hero:before{width:98%;left:1%}}
+@media(min-width:741px) and (max-width:960px){.panel{padding:17px}.bot select{width:104px}label{font-size:14px}#seed{width:99px}}
+@media(max-width:740px){.stack{--cw:clamp(34px,5.6vh,47px)}.m3{left:31%}.m1{left:69%}}
+@media(max-width:380px){.panel{padding:15px}.options{font-size:13px}select{padding:10px 7px;font-size:14px}.m3{left:32%}.m1{left:68%}.stack{--cw:38px}}
+</style></head>
+<body><main id="app"></main><dialog id="modal"></dialog><div id="message" role="status"></div>
+<script>// Tractor v1. The referee owns Deal state. Policies receive only perspective().
+(function(root, factory) {
+  if (typeof module !== 'undefined' && module.exports) module.exports = factory()
+  else root.Tractor = factory()
+})(globalThis, function() {
+'use strict'
+const SUITS = ['♣','♦','♠','♥','★'], RANKS = '23456789TJQKA'
+const face = c => c%54, suit = c => Math.floor(face(c)/13), rank = c => face(c)%13+2
+const name = c => suit(c)===4 ? (face(c)===53?'BJ':'SJ') : RANKS[rank(c)-2].replace('T','10')+SUITS[suit(c)]
+const points = c => suit(c)===4 ? 0 : rank(c)===5?5:[10,13].includes(rank(c))?10:0
+const sum = cards => cards.reduce((n,c)=>n+points(c),0)
+const effective = (g,c) => rank(c)===g.level||suit(c)===g.trump?4:suit(c)
+function tier(g,c) {
+  if(suit(c)===4) return 12+(g.trump>=0?2:1)+face(c)-52
+  if(rank(c)===g.level) return suit(c)===g.trump?13:12
+  return rank(c)-2-(rank(c)>g.level?1:0)
+}
+const remove = (a,b) => a.filter(c=>!b.includes(c))
+const next = s => (s+1)%4
+const sorted = (g,cs) => cs.slice().sort((a,b)=>effective(g,b)-effective(g,a)||tier(g,b)-tier(g,a)||face(b)-face(a))
+const same = (g,cs,s) => cs.filter(c=>effective(g,c)===s)
+const top = (g,a) => Math.max(...a.map(c=>tier(g,c)))
+function pairs(cs) { return cs.filter(c=>c<54&&cs.includes(c+54)) }
+// All runs of n adjacent pairs. Several pairs can occupy the same level tier.
+function runs(g,cs,n) {
+  const ps=pairs(cs)
+  if(ps.length<n) return []
+  const out=[]
+  function extend(path,r) {
+    if(path.length===n*2) {out.push(path);return}
+    for(const c of ps) if(tier(g,c)===r) extend(path.concat(c,c+54),r+1)
+  }
+  for(const c of ps) extend([c,c+54],tier(g,c)+1)
+  return out.sort((a,b)=>top(g,b)-top(g,a))
+}
+function longest(g,cs,n) {
+  for(let i=Math.min(n,pairs(cs).length);i>=1;--i) {
+    const found=runs(g,cs,i)
+    if(found.length) return found
+  }
+  return []
+}
+function parts(g,cs) {
+  let rest=sorted(g,cs), result=[]
+  while(rest.length) {
+    const run=longest(g,rest,rest.length)[0]||[rest[0]]
+    result.push(run)
+    rest=remove(rest,run)
+  }
+  return result
+}
+// Consume each tractor obligation separately, then pairs, then free singles.
+// Equal-length alternatives remain available to the follower.
+function follows(g,pool,pick,demand) {
+  if(!demand.length || demand[0]===1) return true
+  if(demand[0]===2) return pairs(pick).length>=Math.min(pairs(pool).length,demand.filter(n=>n===2).length)
+  const choices=longest(g,pool,demand[0]/2)
+  if(!choices.length) return true
+  for(const seq of choices) if(seq.every(c=>pick.includes(c))) {
+    const n=demand[0]-seq.length
+    if(follows(g,remove(pool,seq),remove(pick,seq),n?[n,...demand.slice(1)]:demand.slice(1))) return true
+  }
+  return false
+}
+// Find the lexicographically strongest exact decomposition for a contest.
+function strengths(g,cs,demand) {
+  if(!demand.length) return []
+  if(demand[0]===1) return cs.map(c=>tier(g,c)).sort((a,b)=>b-a)
+  for(const seq of runs(g,cs,demand[0]/2)) {
+    const rest=strengths(g,remove(cs,seq),demand.slice(1))
+    if(rest) return [top(g,seq),...rest]
+  }
+  return null
+}
+function beats(a,b) {
+  if(!a) return false
+  if(!b) return true
+  for(let i=0;i<a.length;i++) if(a[i]!==b[i]) return a[i]>b[i]
+  return false
+}
+function power(g,cs,lead) {
+  const s=effective(g,cs[0])
+  if((s!==lead.s&&s!==4)||!cs.every(c=>effective(g,c)===s)) return null
+  const score=strengths(g,cs,lead.shape)
+  return score&&[+(s===4),...score]
+}
+function winner(g,trick=g.trick) {
+  let best=null,seat=null
+  for(const move of trick) {
+    const score=power(g,move.cards,g.lead)
+    if(beats(score,best)) {best=score;seat=move.seat}
+  }
+  return seat
+}
+function rng(seed) {
+  let a=2166136261
+  for(const c of String(seed)) a=Math.imul(a^c.charCodeAt(0),16777619)
+  return ()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t^=t+Math.imul(t^(t>>>7),61|t);return ((t^(t>>>14))>>>0)/4294967296}
+}
+function create(options={},deck) {
+  const config={seed:String(options.seed??'1'),throws:!!options.throws,fallback:options.fallback==='reveal'?'reveal':'none',bots:(options.bots||['hard','medium','hard','medium']).map(b=>b.toLowerCase()),version:1}
+  const g={config,levels:[2,2],round:0,banker:null,winner:null,logs:[],results:[]}
+  start(g,deck)
+  return g
+}
+function start(g,deck) {
+  const random=rng('deal/1/'+g.config.seed+'/'+(++g.round))
+  const first=g.banker??Math.floor(random()*4)
+  if(!deck) {
+    deck=Array.from({length:108},(_,i)=>i)
+    for(let i=107;i>0;i--) {const j=Math.floor(random()*(i+1)); [deck[i],deck[j]]=[deck[j],deck[i]]}
+  }
+  Object.assign(g,{first,deck,level:g.levels[g.banker%2],turn:first,phase:'deal',dealt:1,
+    hands:[[],[],[],[]],declared:null,bids:[],passes:0,trump:-1,reveal:null,buried:[],
+    tricks:[],trick:[],lead:null,penalties:[0,0],captured:0,last:null})
+  g.hands[first].push(deck[0])
+  g.logs.push({phase:'start',deck})
+}
+function perspective(g,seat=g.turn) {
+  const {phase,round,levels,level,banker,trump,dealt,declared,first,reveal,bids,tricks,trick,lead,penalties,captured,passes}=g
+  return {phase,round,levels,level,banker,trump,dealt,declared,first,reveal,bids,tricks,trick,lead,penalties,captured,passes,
+    seat,hand:g.hands[seat],counts:g.hands.map(h=>h.length),buried:seat===banker?g.buried:[],throws:g.config.throws,fallback:g.config.fallback}
+}
+function validate(v,cs) {
+  if(!Array.isArray(cs)||new Set(cs).size!==cs.length||!cs.every(c=>v.hand.includes(c))) return 'held'
+  if(v.phase==='deal'||v.phase==='final') {
+    if(!cs.length) return ''
+    if(cs.length>2||!cs.every(c=>suit(c)!==4&&rank(c)===v.level&&face(c)===face(cs[0]))) return 'level'
+    if(cs.length<=(v.declared?.cards.length||0)) return 'stronger'
+    if(v.declared && v.declared.seat===v.seat && suit(cs[0])!==suit(v.declared.cards[0])) return 'selfSuit'
+    return ''
+  }
+  if(v.phase==='bury') return cs.length===8?'':'eight'
+  if(v.phase!=='play'||!cs.length) return 'pick'
+  if(!v.lead) {
+    if(same(v,cs,effective(v,cs[0])).length!==cs.length) return 'mixed'
+    return !v.throws&&parts(v,cs).length>1?'compound':''
+  }
+  const n=v.trick[0].cards.length,s=v.lead.s,pool=same(v,v.hand,s),pick=same(v,cs,s)
+  if(cs.length!==n) return 'count'
+  if(pick.length!==Math.min(n,pool.length)) return 'suit'
+  if(pool.length>n&&!follows(v,pool,pick,v.lead.shape)) return v.lead.shape[0]>=4?'tractor':'pair'
+  return ''
+}
+function declarations(v) {
+  const a=[[]]
+  for(const c of v.hand) if(suit(c)!==4&&rank(c)===v.level) {
+    if(!v.declared&&!a.some(m=>m.length===1&&face(m[0])===face(c))) a.push([c])
+    if(c<54&&v.hand.includes(c+54)&&!validate(v,[c,c+54])) a.push([c,c+54])
+  }
+  return a
+}
+function pickup(g) {
+  g.banker??=g.declared?.seat??g.first
+  if(!g.declared&&g.config.fallback==='reveal') {
+    g.reveal=g.deck[105]
+    g.trump=suit(g.reveal)===4?-1:suit(g.reveal)
+  }
+  g.turn=g.banker
+  g.hands[g.turn].push(...g.deck.slice(100))
+  g.phase='bury'
+}
+function leadCards(g,cs) {
+  const s=effective(g,cs[0]),groups=parts(g,cs)
+  if(groups.length>1) {
+    // Referee only, after commitment. Never return the beating hand or seat.
+    const failed=groups.filter(group=>g.hands.some((h,seat)=>{
+      if(seat===g.turn) return false
+      const pool=same(g,h,s)
+      return group.length===1?top(g,pool)>top(g,group):runs(g,pool,group.length/2).some(r=>top(g,r)>top(g,group))
+    })).sort((a,b)=>top(g,a)-top(g,b)||a.length-b.length)
+    if(failed.length) {
+      g.penalties[g.turn%2]+=cs.length*10
+      g.lead={s,shape:[failed[0].length]}
+      return failed[0]
+    }
+  }
+  g.lead={s,shape:groups.map(r=>r.length)}
+  return cs
+}
+function multiplier(shape) { return shape.length>1?2*shape.reduce((n,c)=>n+c,0):shape[0]===1?2:2**(shape[0]/2+1) }
+function advancement(score) {return score<=0?3:score<40?2:score<80?1:Math.floor((score-80)/40)}
+function settle(g,last) {
+  const side=g.banker%2,mult=last.winner%2===side?0:multiplier(last.lead.shape)
+  const bonus=sum(g.buried)*mult,score=g.captured+bonus+g.penalties[side]-g.penalties[1-side]
+  const hold=score<80, team=hold?side:1-side, advance=advancement(score)
+  const result={round:g.round,banker:g.banker,trump:g.trump,level:g.level,captured:g.captured,mult,bonus,penalties:g.penalties,score,team,advance,before:g.levels,buried:g.buried,next:(g.banker+(hold?2:1))%4}
+  if(hold&&g.level===14) g.winner=side
+  g.levels=g.levels.slice()
+  g.levels[team]=Math.min(14,g.levels[team]+advance)
+  result.after=g.levels
+  g.results.push(result)
+  g.phase=g.winner===null?'settle':'done'
+}
+function act(g,cards=[],why=null,recorded=null) {
+  if(g.phase==='settle') {g.banker=g.results.at(-1).next;start(g,recorded?.deck);return}
+  const err=validate(perspective(g),cards)
+  // Historical records can contain a pre-0.2.1 self-switch. Preserve their
+  // actual trump when replaying, without allowing new moves to switch.
+  if(err && !(err==='selfSuit' && recorded?.cards===cards)) throw Error(err)
+  const seat=g.turn,event={phase:g.phase,seat,cards,why}
+  g.logs.push(event)
+  if(g.phase==='deal'||g.phase==='final') {
+    if(cards.length) {
+      g.declared={seat,cards,dealt:g.dealt}
+      g.bids.push(g.declared);g.trump=suit(cards[0]);g.passes=0
+    } else g.passes++
+    g.turn=next(seat)
+    if(g.phase==='deal') {
+      if(g.dealt===100) {g.phase='final';g.passes=0;g.turn=g.first}
+      else g.hands[g.turn].push(g.deck[g.dealt++])
+    } else if(g.passes===4) pickup(g)
+    return
+  }
+  if(g.phase==='bury') {
+    g.buried=cards;g.hands[seat]=remove(g.hands[seat],cards);g.phase='play';return
+  }
+  const move={seat,cards}
+  if(!g.lead) {
+    if(recorded?.actual) {
+      move.cards=recorded.actual
+      g.lead={s:effective(g,move.cards[0]),shape:[move.cards.length]}
+      g.penalties[seat%2]+=cards.length*10
+    } else move.cards=leadCards(g,cards)
+    if(move.cards.length<cards.length) {move.attempt=cards;event.actual=move.cards}
+  }
+  g.hands[seat]=remove(g.hands[seat],move.cards)
+  g.trick.push(move)
+  g.turn=next(seat)
+  if(g.trick.length===4) {
+    const won=winner(g),pts=sum(g.trick.flatMap(m=>m.cards))
+    const last={winner:won,points:pts,moves:g.trick,lead:g.lead}
+    if(won%2!==g.banker%2) g.captured+=pts
+    g.tricks.push(last);g.last=last;g.trick=[];g.lead=null;g.turn=won
+    if(!g.hands[0].length) settle(g,last)
+  }
+}
+// Player policy. The only input containing cards is the player's own view.
+function* leads(v,pool) {
+  for(const c of pool) yield [c]
+  for(let n=1;;n++) {
+    const choices=runs(v,pool,n)
+    if(!choices.length) break
+    yield* choices
+  }
+}
+function compose(v,pool,demand,cost) {
+  let out=[]
+  for(let n of demand) {
+    while(n>=2) {
+      const runsHere=longest(v,pool,n/2)
+      if(!runsHere.length) break
+      const run=runsHere.sort((a,b)=>cost(a)-cost(b))[0]
+      out.push(...run);pool=remove(pool,run);n-=run.length
+    }
+  }
+  const left=demand.reduce((a,b)=>a+b,0)-out.length
+  return out.concat(pool.slice().sort((a,b)=>cost([a])-cost([b])).slice(0,left))
+}
+function candidates(v,random=rng('choices')) {
+  if(!v.lead) return [0,1,2,3,4].flatMap(s=>Array.from(leads(v,same(v,v.hand,s))))
+  const {s,shape}=v.lead, n=v.trick[0].cards.length,pool=same(v,v.hand,s)
+  const options=[], costs=[a=>top(v,a),a=>-top(v,a),a=>sum(a)*10+top(v,a),a=>-sum(a)*10+top(v,a),
+    a=>sum(a)*10+top(v,a)+30*(effective(v,a[0])===4)+20*(v.hand.includes((a[0]+54)%108)),a=>random()]
+  if(pool.length>=n) {
+    if(shape.length===1) {
+      if(n===1) return pool.map(c=>[c])
+      const exact=runs(v,pool,n/2)
+      if(exact.length) return exact
+    }
+    for(const cost of costs) options.push(compose(v,pool,shape,cost))
+  } else {
+    if(!pool.length&&s!==4) {
+      const trumps=same(v,v.hand,4)
+      if(shape.length===1) options.push(...(n===1?trumps.map(c=>[c]):runs(v,trumps,n/2)))
+      else if(trumps.length>=n) for(const cost of costs) options.push(compose(v,trumps,shape,cost))
+    }
+    const rest=remove(v.hand,pool)
+    if(n-pool.length===1) options.push(...rest.map(c=>pool.concat(c)))
+    else for(const cost of costs) options.push(pool.concat(compose(v,rest,Array(n-pool.length).fill(1),cost)))
+  }
+  const seen=new Set()
+  return options.filter(a=>{
+    const key=a.slice().sort((x,y)=>x-y).join()
+    if(seen.has(key)) return false
+    seen.add(key);return !validate(v,a)
+  })
+}
+function policy(v,difficulty='hard') {
+  const easy=difficulty==='easy',hard=difficulty==='hard'
+  // A reproducible tie stream, keyed by legal observations only.
+  const random=rng([v.round,v.phase,v.seat,v.dealt,v.passes,v.hand.join('.')].join('/'))
+  const choose=(entries)=>{
+    if(entries.length===1) {
+      const cards=entries[0].cards
+      const certain=v.phase!=='play'||cards.length===v.hand.length||v.lead&&(
+        same(v,v.hand,v.lead.s).length===cards.length||
+        v.lead.shape.length===1&&effective(v,cards[0])===v.lead.s&&runs(v,same(v,v.hand,v.lead.s),cards.length/2).length===1&&cards.length%2===0)
+      return {cards,why:{difficulty,reason:certain?'forced':'sample'}}
+    }
+    for(const e of entries) e.tie=random()
+    entries.sort((a,b)=>easy?a.tie-b.tie:b.score-a.score||a.tie-b.tie)
+    const [first,alt]=entries
+    return {cards:first.cards,why:{difficulty,reason:easy?'random':first.reason,
+      tie:!easy&&first.score===alt.score,alt:alt.cards,other:easy?'random':alt.reason,detail:easy?undefined:first.detail}}
+  }
+  if(v.phase==='deal'||v.phase==='final') {
+    const choices=declarations(v)
+    const strength=s=>same({...v,trump:-1},v.hand,s).length
+    return choose(choices.map(cards=>{
+      const count=cards.length?strength(suit(cards[0])):0
+      const partner=v.declared?.seat%2===v.seat%2
+      const score=!cards.length?0:hard?(count>=v.hand.length/4-1?3:0)+count+cards.length-(partner?30:0)-(v.hand.length>8&&count<v.hand.length/4-1?30:0):cards.length
+      return {cards,score,reason:hard?(cards.length?'support':partner?'respect':'wait'):(cards.length?'declare':'pass'),detail:cards.length?[count]:undefined}
+    }))
+  }
+  if(v.phase==='bury') {
+    const cost=c=>tier(v,c)+(effective(v,c)===4?35:0)+(hard?points(c)*5+(v.hand.includes((c+54)%108)?12:0)+(tier(v,c)===11?14:0):0)
+    const sortedBy=f=>v.hand.map(c=>[c,f(c)]).sort((a,b)=>a[1]-b[1]).map(a=>a[0])
+    const first=sortedBy(easy?random:cost)
+    const alt=first.slice(0,7).concat(first[8])
+    return {cards:first.slice(0,8),why:{difficulty,reason:easy?'random':hard?'burySafe':'buryLow',alt,other:'swap'}}
+  }
+  const options=candidates(v,random)
+  if(v.throws&&!v.lead) {
+    // Throw only from a block with no possible higher unseen single.
+    const out=new Set(v.hand.concat(v.buried,v.tricks.flatMap(t=>t.moves.flatMap(m=>m.cards))))
+    for(let s=0;s<=4;s++) {
+      let ceiling=-1
+      for(let c=0;c<108;c++) if(!out.has(c)&&effective(v,c)===s) ceiling=Math.max(ceiling,tier(v,c))
+      const safe=same(v,v.hand,s).filter(c=>tier(v,c)>=ceiling)
+      if(safe.length>1&&parts(v,safe).length>1) options.push(safe)
+    }
+  }
+  if(easy||options.length===1) return choose(options.map(cards=>({cards})))
+  const led=v.lead, mine=v.seat%2
+  const pending=led?sum(v.trick.flatMap(m=>m.cards)):0
+  const partner=led&&winner(v)%2===mine
+  // Each adjacent pair link is valuable. Forced follows stay in the legal set.
+  const links=hard?[0,1,2,3,4].flatMap(s=>runs(v,same(v,v.hand,s),2)):[]
+  const played=v.tricks.flatMap(t=>t.moves.flatMap(m=>m.cards))
+  const known=new Set(played.concat(v.hand,v.buried))
+  const bestInSuit=[0,1,2,3,4].map(s=>{
+    let max=-1
+    if(hard&&!led) for(let c=0;c<108;c++) if(!known.has(c)&&effective(v,c)===s) max=Math.max(max,tier(v,c))
+    return max
+  })
+  return choose(options.map(cards=>{
+    const high=top(v,cards), s=effective(v,cards[0]),trump=s===4,pts=sum(cards)
+    const split=cards.filter(c=>v.hand.includes((c+54)%108)&&!cards.includes((c+54)%108)).length
+    const expense=cards.reduce((total,c)=>total+tier(v,c)+(effective(v,c)===4?16:0),0)
+    let score,reason,detail
+    if(!led) {
+      if(v.throws&&cards.length>1&&parts(v,cards).length>1) return {cards,score:hard?128:21,reason:'safeThrow'}
+      const long=cards.length>1, clear=high>=bestInSuit[s]
+      if(hard) {
+        const count=same(v,v.hand,s).length
+        const flush=trump&&v.banker%2===mine&&count>=v.hand.length*.42
+        score=(clear?40:0)+(long?24:0)+(long||clear?high:-high)-split*23+(trump?flush?15:-22:0)+cards.length*3-(clear?0:pts*1.6)-count*.2
+        reason=clear?'master':long?'shape':flush?'draw':'probe'
+        detail=[bestInSuit[s],count]
+      } else {score=high+(long?6:0);reason=long?'shape':'high'}
+    } else {
+      const take=winner(v,v.trick.concat({seat:v.seat,cards}))===v.seat
+      if(!hard) {
+        score=(take?35:0)-high
+        reason=take?'win':'low'
+      } else {
+        const closing=v.trick.length===3
+        const last=v.hand.length===cards.length
+        if(partner) {
+          score=pts*3-expense*.65-split*16-(take?15:0)
+          reason='feed'
+        } else if(take) {
+          score=20+pending*3+pts*1.5-expense*.7-split*8+(closing?10:0)+(last?60:0)+(!closing&&pending>=10?high:0)
+          reason=closing?'secure':'contest'
+        } else {
+          score=-pts*3-expense*.75-split*12
+          reason='save'
+        }
+        detail=[pending,split]
+      }
+    }
+    if(hard&&links.length) {
+      const broken=links.some(run=>run.some(c=>cards.includes(c))&&!run.every(c=>cards.includes(c)))
+      if(broken) score-=led?32:120
+      else if(!led&&cards.length>=4) {score+=20;reason='tractorLead'}
+      if(broken&&led) reason='splitRun'
+    }
+    return {cards,score,reason,detail}
+  }))
+}
+function step(g) {
+  if(g.phase==='done') return
+  if(g.phase==='settle') return act(g)
+  const d=policy(perspective(g),g.config.bots[g.turn])
+  act(g,d.cards,d.why)
+}
+function simulate(config) {
+  const g=create(config)
+  while(g.phase!=='done') step(g)
+  return g
+}
+function record(g) { return {config:g.config,logs:g.logs} }
+function replay(data,end=data.logs.length) {
+  const g=create(data.config,data.logs[0].deck)
+  for(let i=1;i<end;i++) {
+    const event=data.logs[i]
+    act(g,event.cards,event.why,event)
+  }
+  return g
+}
+return {SUITS,RANKS,suit,rank,face,name,points,sum,effective,tier,sorted,parts,runs,follows,strengths,power,winner,multiplier,advancement,
+  create,perspective,validate,declarations,candidates,policy,act,step,simulate,record,replay,settle,remove,same,top}
+})
+
+;
+const paths={
+ cards:'M8 5h12v16H8zM4 17 2 3 14 1l.5 2M14 10l-2 3 2 3 2-3z',
+ globe:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2Q3 12 12 22Q21 12 12 2',
+ sound:'M3 9h4l6-5v16l-6-5H3zM16 8q4 4 0 8M19 5q7 7 0 14',
+ mute:'M3 9h4l6-5v16l-6-5H3zM16 9l6 6m0-6-6 6',
+ help:'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15',
+ replay:'M3 4v6h6M3 10a9 9 0 1 1 2 8M12 7v5l3 2',
+ close:'M6 6l12 12m0-12L6 18',
+ next:'M3 12h18m-7-7 7 7-7 7',
+ prev:'M21 12H3m7-7-7 7 7 7',
+ play:'M6 4l13 8-13 8z',
+ hint:'M9 18v-2a7 7 0 1 1 6 0v2zM10 21h4M12 18v-6m-2-2 2 2 2-2',
+ settings:'M4 6h6m4 0h6M4 18h11m4 0h1M4 12h1m4 0h11M10 4h4v4h-4zM15 16h4v4h-4zM5 10h4v4H5z',
+ undo:'M8 4 2 10l6 6M2 10h12q8 0 8 5t-8 5',
+ sort:'M6 4v16l-4-4m4 4 4-4M18 20V4l-4 4m4-4 4 4',
+ dice:'M3 3H21V21H3ZM7 7h.3M17 7h.3M7 17h.3M17 17h.3M12 12h.3'
+}
+function icon(i) {return '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[i]+'"/></svg>'}
+// Original animal portraits. Path pairs are drawn across the bilateral axis.
+function portrait(i,hero=false) {
+  const dark='#192936',ivory='#fff1cc',gold='#ffc963',scarlet='#e06735'
+  const p=(d,color=dark,stroke='none',sw=1)=>'<path d="'+d+'" fill="'+color+'" stroke="'+stroke+'" stroke-width="'+sw+'" stroke-linejoin="round"/>'
+  const c=(x,y,r,color)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+color+'"/>'
+  const reflect=s=>s+'<g transform="translate(100,0) scale(-1,1)">'+s+'</g>'
+  const eye=(x,y,r)=>c(x,y,r,dark)+c(x+1,y-1,r*.32,'white')
+  let art=''
+  if(i===2) {
+    art=reflect(c(23,26,14,dark)+c(23,26,10,'#df723f')+c(23,26,7,'#703937'))+
+      p('M50 15C74 15 90 31 89 54L94 64 85 63 88 73 73 76Q50 99 27 76L12 73 15 63 6 64 11 54C10 31 26 15 50 15Z','#f79733',dark,2)+
+      reflect(p('M50 18L34 21 46 26 35 29 47 32 50 40ZM16 32Q28 34 30 44L14 38ZM12 45L27 54 11 52ZM11 57L27 63 13 63ZM16 68L31 69 26 73ZM31 24L37 35 25 27Z')+
+      p('M39 51Q30 41 21 45Q24 36 34 39L43 45ZM50 65Q22 49 22 62L29 70 25 71Q37 83 50 84Z',ivory)+
+      p('M24 48Q30 45 40 52L44 59 39 56Q27 58 24 48Z')+p('M29 49L37 52Q30 56 29 49Z','#a9dcc6')+c(33,51,1.6,dark)+
+      p('M39 46L46 49 42 62 38 61 42 54Z')+c(33,64,1,dark)+c(37,67,1,dark)+c(32,69,1,dark)+
+      p('M20 62L6 59 21 64M23 67L5 69 26 69',ivory))+
+      p('M40 62Q50 59 60 62L50 69Z')+p('M40 71Q44 75 50 69Q56 75 60 71M46 77H54','none',dark,2)
+    if(hero) art+=p('M32 16L28 2 42 11 50 0 58 11 72 2 68 16 50 14Z',gold,dark,1.4)+p('M50 5L47 10 50 13 53 10Z',scarlet)
+  } else if(i===1) {
+    art=reflect(p('M50 29L28 32 12 12Q6 32 16 52L6 65 19 66 16 71Q40 76 50 90Z',scarlet)+p('M15 22L26 35 16 42Z')+
+    p('M50 66L43 44Q36 61 17 54L30 63 16 62Q42 77 50 86Z',ivory)+p('M23 45Q35 45 40 54Q27 55 23 45Z')+c(32,49,1,ivory))+
+    p('M42 71Q50 66 58 71L50 79Z')
+  } else if(i===3) {
+    art=reflect(p('M50 25L35 24 9 13 15 43Q4 90 50 92Z','#94623b')+
+    p('M50 51Q15 15 12 25L18 41Q12 80 50 88Z','#f8dba6')+c(32,50,17,'#fff8e6')+c(32,50,13,'#e8a745')+eye(32,50,9)+
+    p('M21 20L45 29 50 48 43 39Z','#683e2b')+p('M35 71L38 77 42 73M27 68L31 73 34 70','#94623b'))+p('M44 59L50 55 56 59 50 70Z',gold)
+  } else {
+    art=reflect(c(23,26,15,dark))+c(50,54,37,ivory)+reflect(p('M39 43Q32 35 23 50Q16 66 29 66Q44 59 39 43Z')+eye(33,51,6)+c(27,69,3,'#f59c7b'))+p('M44 60Q50 56 56 60L50 65Z')+p('M45 69Q50 72 55 69','none',dark,2)
+  }
+  return '<svg aria-hidden="true" viewBox="0 0 100 100" class="portrait face'+i+'">'+(hero?'':c(50,50,50,['#48a597','#f2bd6e','#8cc8a5','#8daacc'][i]))+art+'</svg>'
+}
+function medallion() {
+  let rays='',petals=''
+  for(let i=0;i<36;i++) rays+='<path transform="rotate('+10*i+' 100 100)" d="M100 2L97 21 100 17 103 21Z" fill="#d9aa5a"/>'
+  for(let i=0;i<16;i++) petals+='<path transform="rotate('+22.5*i+' 100 100)" d="M100 25Q70 43 100 68Q130 43 100 25Z" fill="#387868" stroke="#e8c67d" stroke-width="1.6"/>'
+  return '<svg class="medal" aria-hidden="true" viewBox="0 0 200 200">'+rays+'<circle cx="100" cy="100" r="78" fill="#134944" stroke="#e8c67d" stroke-width="4"/>'+petals+'<circle cx="100" cy="100" r="60" fill="#113d3c" stroke="#e8c67d" stroke-width="2"/></svg>'
+}
+function crest(){
+  return '<span class="crest"><svg viewBox="0 0 52 48" aria-hidden="true"><g fill="currentColor" stroke="#113533" stroke-width="2"><rect transform="rotate(-21 25 38)" x="10" y="6" width="25" height="36" rx="4"/><rect x="15" y="3" width="25" height="36" rx="4"/><rect transform="rotate(19 25 38)" x="18" y="7" width="25" height="36" rx="4"/></g><path d="M38 18L29 24 32 33 41 27Z" fill="#14463f"/></svg></span>'
+}
+
+;
+const storage=(()=>{try{localStorage.getItem('test');return localStorage}catch{return {getItem(){return null},setItem(){throw Error('Storage unavailable')},removeItem(){}}}})()
+let zh=storage.getItem('tractor-language')==='zh'
+const t=(en,cn)=>zh?cn:en
+const T=Tractor
+const role=i=>t(['You','East','Partner','West'][i],['你','东家','搭档','西家'][i])
+const who=i=>t(['You','Felix','Jin','Olive'][i],['你','小狐','金虎','猫头鹰'][i])
+const team=i=>i?t('Rivals','对家队'):t('Your team','我方')
+const level=n=>T.RANKS[n-2].replace('T','10')
+const suit=s=>s===-1?t('None','无主'):s===4?t('Trump','主牌'):T.SUITS[s]
+const phaseLabel=p=>({deal:t('Deal','发牌'),final:t('Final call','最后叫主'),bury:t('Bury','扣底'),play:t('Play','出牌'),done:t('Match over','比赛结束'),settle:t('Settlement','结算'),start:t('Deal starts','开始发牌')})[p]
+const difficulty=d=>({easy:t('Easy','简单'),medium:t('Medium','中等'),hard:t('Hard','困难')})[d]
+const cnCard=c=>T.name(c).replace('SJ',t('SJ','小王')).replace('BJ',t('BJ','大王'))
+const names=cs=>cs.length?cs.map(cnCard).join(' '):t('Pass','不叫')
+const errorText=(err,g)=>({
+ held:t('Choose only cards in your hand.','只能选择自己的手牌。'),
+ level:t('Declare a single level card or an identical level pair.','请用一张级牌或相同的两张级牌叫主。'),
+ selfSuit:t('Reinforce your own call only with a pair in the original suit.','自保只能用原亮主花色的级牌对子，不能换花色。'),
+ stronger:t('Only a pair can beat a single. Nothing beats a pair.','单张只能被对子反主，对子不能被反。'),
+ eight:t('Select exactly 8 cards to bury.','请选择八张底牌。'),
+ pick:t('Choose cards from your hand.','请选择手牌。'),
+ mixed:t('Lead from one suit. Trumps count as a single suit.','首出须同花色，所有主牌算一种花色。'),
+ compound:t('Throws are off. Lead a single, pair or tractor.','甩牌已关闭。首出单张、对子或拖拉机。'),
+ count:t('Play exactly ','请出')+(g.trick[0]?.cards.length||0)+t(' cards.','张牌。'),
+ suit:t('Follow ','优先跟出')+suit(g.lead?.s)+t(' until exhausted.','，不够时才能补牌。'),
+ tractor:t('Follow with the longest tractors that fit, then pairs.','优先跟出能匹配的最长拖拉机，然后是对子。'),
+ pair:t('Follow with a pair when possible.','有对子必须跟对子。')
+})[err]
+const whyText=(code,d=[])=>({
+ forced:t('Only one legal choice.','只有一个合法选择。'),
+ sample:t('The search found one candidate. Other legal combinations may exist.','搜索只找到一种选择，可能还有其他合法组合。'),
+ random:t('Chosen at random from generated legal options.','从生成的合法选择中随机选出。'),
+ support:t('Suit support and declaration strength favor calling. This suit adds '+d[0]+' ordinary cards to trump.','按花色长度和叫主强度选择，此花色可增加 '+d[0]+' 张主牌。'),
+ wait:t('Support looks thin for the hand size. Passing risks losing the call.','相对手牌数，该花色较短。等待可能错失叫主机会。'),
+ respect:t('A teammate already controls trump. Reinforcement would spend a challenge opportunity.','本队已控制主花色，优先保留反主机会。'),
+ declare:t('Prefer the strongest available declaration.','优先选择最强的叫主方式。'),
+ pass:t('Keep the present declaration unchanged.','保留当前叫主。'),
+ burySafe:t('Keep points out of the bottom and protect trumps, high cards and pairs. This may leave weak side suits.','按分值、主牌、牌力和对子加权保留，避免底牌有分，但可能留下弱副牌。'),
+ buryLow:t('Save trumps and high cards. A bottom with points is vulnerable.','优先保留主牌和大牌，底牌有分会有风险。'),
+ swap:t('Exchange the last discard with the next candidate.','将最后一张底牌换成下一张候选牌。'),
+ master:t('No higher card of this suit is unaccounted for. A void player may still trump an ordinary suit.','已知该花色没有更大的牌在外。若为副牌，缺门者仍可能毙牌。'),
+ safeThrow:t('Every component is at least as high as any unseen card in this suit. A complete trump response may still win.','每组都不低于该花色未知牌的最高点数，仍可能被完整主牌组合毙掉。'),
+ tractorLead:t('Lead connected pairs together to force a tractor response where possible.','连对一起领出，迫使能跟拖拉机的人跟出。'),
+ splitRun:t('This response breaks a tractor. The choice accounts for that cost after following suit and shape.','此跟牌会拆散拖拉机。先满足跟牌要求，再权衡拆牌代价。'),
+ shape:t('A pair or tractor restricts qualifying responses. It spends multiple cards.','对子或拖拉机能限制对方争墩的牌型，但消耗多张手牌。'),
+ draw:t('Banking with a high proportion of trumps favors drawing them.','坐庄且主牌占比较高，优先调主。'),
+ probe:t('Lead cheaply, preserving stronger cards and pairs. This can give up the lead.','低成本试探，保留大牌和对子，可能失去出牌权。'),
+ high:t('Lead for rank or shape strength.','优先首出大牌或强牌型。'),
+ low:t('Favor a low rank when losing.','无法取胜时优先小牌。'),
+ win:t('Prefer winning with a low rank, even over a partner.','优先用较小的牌取胜，包括盖过搭档。'),
+ feed:t('Partner is ahead. Favor passing points while conserving trumps and pairs. Later plays could overturn this.','搭档暂时领先，优先送分并保留主牌和对子。后续仍可能反超。'),
+ secure:t('This would secure the trick. Weigh its points against the strength spent.','这手牌能确保拿下本墩，权衡得分和消耗。'),
+ contest:t('Take the lead, weighing points, last trick and card cost. Other players may overtake.','权衡分值、末墩和牌力后争取领先，后续可能被反超。'),
+ save:t('Conserve points, trumps and pairs rather than contest at high cost.','保留分牌、主牌和对子，避免高成本争墩。')
+})[code]||''
+function help() {
+ return t(`<h3>Two against two</h3>You and Jin sit opposite. Play counterclockwise. Your levels start at 2 and advance independently to ace. Win by banking at ace and holding the other team below 80.
+<h3>Call trump</h3>Each of two decks includes both jokers. Receive 25 cards each. After each card the recipient can call with a level card or identical level pair. A pair beats a single. You may reinforce your own single only with a pair in the same suit while your call still stands. No jokers. Forced passes are automatic. After dealing, four consecutive passes end the final circuit. The final caller banks the first deal, or the first recipient if nobody calls. Later calls change only trump.
+<p>Without a call, use no trump suit or reveal the third card from the bottom, per setup. A revealed joker means no trump suit. The banker picks up all eight and locks away eight of 33.</p>
+<h3>Play a trick</h3>Gold marks trumps. High to low, big joker (BJ), small joker (SJ), trump level, other levels tied, then A–2 of trump suit skipping the level. Without a trump suit all levels tie. Ordinary suits skip the level too.
+<p>Banker leads a single, identical pair or tractor (consecutive pairs in one effective suit). At level 5, fours connect to sixes. Adjacent trump tiers connect, ties never do.</p>
+<p>Play equal counts. Exhaust the led suit before filling freely. Match pairs and tractors if possible. Otherwise repeatedly follow with the longest runs that fit, then pairs and singles. Only an exact match competes. If entirely void, a matching trump play beats ordinary cards. Earlier ties win. Winner leads next.</p>
+<h3>Optional throws</h3>Combine groups of one suit. Longest tractors come first, then pairs and singles. If any other hand, even your partner’s, can beat a component in suit, lose 10 per attempted card. Lead the weakest beatable component, shorter on ties. Follow successful throws in component order. Compare complete matches by trump, length then strongest within length.
+<h3>Score</h3>Fives count 5, tens and kings 10. Only challengers’ captures count. If challengers take the last trick, add buried points ×2 for a single, ×4 for a pair, ×2 raised to (pair count + 1) for a tractor, or × twice the card count for a successful throw. Add bankers’ penalties and subtract challengers’ penalties once.
+<p>At 0 or below, bankers advance 3. At 5–35 advance 2, at 40–75 advance 1. Banker’s partner takes over. At 80+, the next player banks and their team advances once per full 40 above 80. Advancement stops at ace.</p>`,
+ `<h3>双人合作</h3>你与对面金虎组队，逆时针出牌。双方从2级分别升到A。坐庄打A并让闲家得分低于80即获胜。
+<h3>叫主与扣底</h3>两副牌含大小王，每人25张。每发一张，收牌者可用单张级牌或相同级牌对子叫主。只能用对子反单张，本人只能在自己的亮主仍有效时，用原花色级牌对子自保，不能换花色。王不能叫主。无选择时自动过。发完再叫，连续四人过则结束。首局最后叫主者坐庄，无人叫主则首位收牌者坐庄，以后叫主只改主花色。
+<p>无人叫主时按设置无主或亮底部倒数第三张，亮出王则无主。庄家拿八张底牌，再从33张中扣八张，不可更改。</p>
+<h3>打牌</h3>金色标记主牌。主牌从大到小为大王、小王、主级牌、并列副级牌、主花色A到2跳过级牌。无主时所有级牌并列。副牌也跳过级牌。
+<p>庄家首出单张、相同对子或同花色连续对子组成的拖拉机。打5时4和6相连。相邻主牌级别可连，相同级别不可连。</p>
+<p>跟出相同张数，优先跟足同花色，不够才自由补牌。有拖拉机、对子须跟，否则依次跟能放下的最长连对，再跟对子和单张。完整同型才可争墩。完全缺门时可用同型主牌毙副牌。相同大小先出为大。胜者领出下一墩。</p>
+<h3>可选甩牌</h3>同花色可组合，先分最长拖拉机，再分对子和单张。任一他家包括搭档能用同花色同型压过一组，按尝试总张数每张罚10分，只出能被压过的最小组，同点选短组。成功则依序跟牌，完整同型按主副、长度、同长度从大到小比较。
+<h3>积分与升级</h3>5计5分，10和K计10分。仅计闲家得分。闲家末墩取胜则底分另乘倍数，单张2、对子4、拖拉机2的（对数加1）次方、成功甩牌为总张数两倍。庄方罚分加上，闲方罚分扣除。
+<p>闲家得分不超过0，庄方升3级，5–35升2级，40–75升1级，搭档接庄。80及以上由下家接庄，超过80后每满40升1级。最高升至A。</p>`)
+}
+
+;
+const app=document.querySelector('#app'), modal=document.querySelector('#modal')
+const seed=()=>Math.floor(Math.random()*9e6+1e6).toString()
+let g=null, selected=[], draft={bots:['hard','medium','hard','medium'],seed:seed(),fallback:'none',throws:false}
+let sound=storage.getItem('tractor-sound')!=='off',audio,timer,thinking=false,waiting=false,stopped=false,advice=null
+const key='tractor-v1-live', archive='tractor-v1-'
+const get=k=>{try{return JSON.parse(storage.getItem(k))}catch{return null}}
+const store=(k,v)=>{try{storage.setItem(k,JSON.stringify(v));return true}catch{return false}}
+let resumable=get(key)
+let savedMatch, saveFailed=false
+const pref=(k,v)=>{try{storage.setItem(k,v)}catch{toast(t('Preferences unavailable.','偏好设置无法保存。'))}}
+const btn=(id,label,cls='',attrs='')=>'<button type="button" data-action="'+id+'" class="'+cls+'" '+attrs+'>'+label+'</button>'
+const labelIcon=(id,i,label,hide=true)=>btn(id,icon(i)+'<span class="'+(hide?'wide':'')+'">'+label+'</span>','nav','aria-label="'+label+'" title="'+label+'"')
+function ding(freq=580) {
+ if(!sound||!window.AudioContext)return
+ try {
+ audio??=new AudioContext()
+ const a=audio.createOscillator(),b=audio.createGain()
+ a.type='triangle';a.frequency.value=freq;b.gain.setValueAtTime(.065,audio.currentTime)
+ b.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.13);a.connect(b);b.connect(audio.destination);a.start();a.stop(audio.currentTime+.14)
+ }catch{}
+}
+let toastTimer
+function toast(s){let el=document.querySelector('#message');el.textContent=s;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3400)}
+function open(title,body,cls=''){
+ modal.className=cls;modal.innerHTML='<div class="dialoghead"><h2>'+title+'</h2>'+btn('close',icon('close'),'nav','aria-label="'+t('Close','关闭')+'"')+'</div><div class="scroll">'+body+'</div>'
+ if(!modal.open)modal.showModal()
+}
+function header(){
+ return '<header><div class="brand">'+crest()+'Tractor</div><nav>'+
+ (g?labelIcon('history','replay',t('History','记录')):'')+
+ labelIcon('rules','help',t('Rules','规则'))+
+ (!g?labelIcon('archive','replay',t('Replays','回放')):'')+
+ btn('lang',zh?'EN':'中','nav')+
+ labelIcon('sound',sound?'sound':'mute',sound?t('Mute','静音'):t('Sound','声音'))+
+ (g?labelIcon('menu','settings',t('Menu','菜单')):'')+'</nav></header>'
+}
+const split=(a,b)=>'<div class="split"><span>'+a+'</span><strong>'+b+'</strong></div>'
+function home(){
+ let bots=[2,3,1].map(i=>'<div class="bot">'+portrait(i)+'<div><b>'+who(i)+'</b><small>'+role(i)+(i===2?'':' · '+t('Rival','对手'))+'</small></div><select aria-label="'+role(i)+'" data-bot="'+i+'">'+['easy','medium','hard'].map(d=>'<option value="'+d+'" '+(d===draft.bots[i]?'selected':'')+'>'+difficulty(d)+'</option>').join('')+'</select></div>').join('')
+ let hero='<div class="fan">'+['A♣','A♦','K♥','A♠','A♥'].map((s,i)=>'<div class="heroCard '+(i===0||i===3?'':'red')+'" style="--rot:'+((i-2)*16)+'deg"><b>'+s[0]+'<br>'+s[1]+'</b>'+(i===2?medallion()+portrait(2,true):'<em>'+s[1]+'</em>')+'<b>'+s[0]+'<br>'+s[1]+'</b></div>').join('')+'</div>'
+ return '<section class="lobby"><div class="hero">'+hero+'<h1>'+t('Tractor','双升')+'</h1><div class="sub">'+t('DOUBLE SHENGJI','拖拉机 · TRACTOR')+'</div></div>'+
+ '<div class="panel">'+(resumable?btn('resume',t('Resume match','继续比赛')+icon('next'),'gold full'):'')+
+ '<h2>'+t('New match','新比赛')+'</h2>'+bots+
+ '<div class="options"><label>'+t('If nobody declares','无人叫主时')+'<select id="fallback"><option value="none">'+t('No trump suit','无主')+'</option><option value="reveal" '+(draft.fallback==='reveal'?'selected':'')+'>'+t('Bottom reveal','亮底定主')+'</option></select></label>'+
+ '<label>'+t('Compound throws','允许甩牌')+'<input id="throws" type="checkbox" '+(draft.throws?'checked':'')+'></label>'+
+ '<label>'+t('Deal seed','发牌种子')+'<span><input inputmode="numeric" maxlength="12" aria-label="'+t('Deal seed','发牌种子')+'" value="'+draft.seed+'" id="seed">'+btn('dice',icon('dice'),'nav','aria-label="'+t('Random seed','随机种子')+'"')+'</span></label></div>'+
+ btn('begin',t('Start match','开始比赛')+icon('next'),'gold full')+
+ '</div></section>'
+}
+function draw(){
+ document.documentElement.lang=zh?'zh-Hans':'en'
+ app.innerHTML=header()+(g?table():home())
+}
+function card(c,hand=false) {
+ const j=T.suit(c)===4,trump=T.effective(g,c)===4
+ const red=j?T.face(c)===53:T.suit(c)%2===1
+ const s=j?'★':T.SUITS[T.suit(c)],rank=j?cnCard(c):level(T.rank(c))
+ const inner='<b>'+rank+'<i>'+s+'</i></b><em>'+s+'</em>'+(trump?'<small>★</small>':'')
+ const cls='card '+(red?'red ':'')+(trump?'trump ':'')+(selected.includes(c)?'picked ':'')+(j?'joker ':'')
+ return hand?btn('card',inner,cls,'data-id="'+c+'" aria-pressed="'+selected.includes(c)+'" aria-label="'+cnCard(c)+(trump?' '+suit(4):'')+'"'):'<div class="'+cls+'">'+inner+'</div>'
+}
+function stack(cs) {return '<div class="stack" style="--n:'+cs.length+'">'+cs.map(c=>card(c)).join('')+'</div>'}
+function shape(a) {return a.length>1?t('Throw','甩牌'):a[0]===1?t('Single','单张'):a[0]===2?t('Pair','对子'):t('Tractor','拖拉机')}
+function status(){
+ if(waiting)return who(g.last.winner)+t(' won the trick','赢墩')+' · '+g.last.points+t(' pts','分')
+ if(thinking)return who(g.turn)+' · '+phaseLabel(g.phase)
+ if(g.phase==='bury')return t('Choose 8 to bury','选择八张扣底')+' · '+selected.length+'/8'
+ if(g.phase==='deal'||g.phase==='final')return (g.phase==='final'?t('Final call','最后叫主'):t('Deal','发牌')+' '+g.dealt+'/100')+' · '+(g.declared?.seat===0?t('Reinforce '+suit(g.trump)+' or pass',suit(g.trump)+' 自保或过'):g.declared?t('Challenge with a pair','用对子反主'):t('Declare trump or pass','叫主或过'))
+ if(g.phase!=='play')return phaseLabel(g.phase)
+ if(g.lead)return t('Follow','跟牌')+' '+suit(g.lead.s)+' · '+shape(g.lead.shape)+' · '+selected.length+'/'+g.trick[0].cards.length
+ if(!selected.length)return t('Your lead','请领出')
+ if(new Set(selected.map(c=>T.effective(g,c))).size>1)return t('Mixed suits','花色不同')
+ const a=T.parts(g,selected)
+ return shape(a)+' · '+selected.length+(a.length>1?(g.config.throws?t(' · Risk ',' · 风险 ')+10*selected.length:t(' · Off',' · 已关闭')):'')
+}
+function seat(i){
+ return '<div class="seat p'+i+' '+(g.turn===i?'active':'')+'">'+portrait(i)+'<div><b>'+who(i)+'</b><small>'+(g.banker===i?'♛ '+t('Banker','庄家'):role(i))+' · '+g.hands[i].length+'</small></div></div>'
+}
+function table(){
+ const deal=['deal','final'].includes(g.phase),end=['settle','done'].includes(g.phase)
+ const moves=waiting?g.last.moves:g.trick
+ const last=!moves.length&&g.last&&!waiting?who(g.last.winner)+t(' won','赢墩')+' · '+g.last.points:''
+ const center=deal||g.phase==='bury'?'<div class="deck"><div class="back">'+crest()+'</div><div>'+(g.reveal!==null?t('Revealed ','亮牌 ')+cnCard(g.reveal):g.declared?who(g.declared.seat)+' · '+names(g.declared.cards):t('No declaration','尚未叫主'))+'</div></div>':moves.map(m=>'<div class="move m'+m.seat+'">'+stack(m.cards)+'</div>').join('')+(last?'<div class="last">'+last+'</div>':'')
+ const hand=g.hands[0], sorted=T.sorted(g,hand)
+ let rows=[sorted]
+ const max=innerWidth<550?12:innerWidth<960?18:28
+ if(sorted.length>max) {
+  const n=Math.ceil(sorted.length/max),per=Math.ceil(sorted.length/n)
+  rows=Array.from({length:n},(_,i)=>sorted.slice(i*per,i*per+per))
+ }
+ const handHTML=rows.map(r=>'<div class="row" style="--n:'+Math.max(1,r.length)+'">'+r.map(c=>card(c,true)).join('')+'</div>').join('')
+ const metric=(key,value)=>'<div><small>'+key+'</small><b>'+value+'</b></div>'
+ const settings='<div class="stats">'+metric(t('Deal','牌局'),g.round)+metric(t('Level','级牌'),level(g.level))+metric(t('Trump','主牌'),deal&&!g.declared?'—':suit(g.trump))+metric(team(0),level(g.levels[0]))+metric(team(1),level(g.levels[1]))+metric(t('Challengers','闲家分'),g.captured+' / 80')+'</div>'
+ const controls=end?btn('result',phaseLabel(g.phase),'gold'):waiting?btn('continue',t('Next trick','下一墩')+icon('next'),'gold'):thinking?'<span class="pending">•••</span>':
+ labelIcon('hint','hint',t('Hint','建议'),false)+labelIcon('clear','undo',t('Clear','清空'))+(deal?btn('pass',t('Pass','过'),'plain'):'')+
+ btn('commit',deal?(g.declared?.seat===0?t('Reinforce','自保'):g.declared?t('Challenge','反主'):t('Declare','叫主')):phaseLabel(g.phase),'gold')
+ return '<div class="game">'+settings+'<div class="felt">'+medallion()+[1,2,3].map(seat).join('')+center+'</div>'+
+ '<div class="rack"><div class="caption"><span></span><strong role="status">'+status()+'</strong><span>'+(g.banker===0?'♛ ':'')+t('You','你')+' · '+hand.length+'</span></div>'+
+ '<div class="hand">'+handHTML+'</div><div class="controls">'+controls+'</div></div></div>'
+}
+function save(){
+ const data=T.record(g)
+ if(g.phase==='done') {
+   if(g===savedMatch)return
+   savedMatch=g
+   resumable=null;storage.removeItem(key)
+   const id=archive+Date.now()
+   saveFailed=!store(id,data);if(saveFailed)toast(t('Storage full. Export this match.','存储已满，请导出本场比赛。'))
+ }else{resumable=data;if(!store(key,data))toast(t('Local save failed.','本地保存失败。'))}
+}
+function proceed(){
+ clearTimeout(timer)
+ if(!g||stopped||waiting)return
+ if(g.phase==='done'||g.phase==='settle'){thinking=false;draw();save();result();return}
+ if(g.turn===0&&(!['deal','final'].includes(g.phase)||T.declarations(T.perspective(g)).length>1)){
+  thinking=false;draw();save();ding(740);return
+ }
+ thinking=true
+ const deal=['deal','final'].includes(g.phase)
+ draw()
+ timer=setTimeout(()=>{
+  if(modal.open){proceed();return}
+  if(deal) {
+   let n=0
+   do{
+     T.step(g);n++
+   }while(n<8&&['deal','final'].includes(g.phase)&&(g.turn!==0||T.declarations(T.perspective(g)).length===1))
+   ding(300+n*15)
+  }else{T.step(g);ding(380)}
+  afterMove()
+ },deal?110:560)
+}
+function afterMove(){
+ const event=g.logs.at(-1)
+ if(!event.why)save()
+ if(event.actual)toast(t('Failed throw ','甩牌失败 ')+names(event.cards)+' → '+names(event.actual)+' · −'+10*event.cards.length)
+ if(event.phase==='play'&&!g.trick.length) {
+  waiting=true;thinking=false;draw();save()
+  timer=setTimeout(nextTrick,1600)
+ }else proceed()
+}
+function nextTrick(){if(!waiting||!g)return;if(modal.open){timer=setTimeout(nextTrick,500);return}waiting=false;proceed()}
+function submit(cards){
+ const error=T.validate(T.perspective(g),cards)
+ if(error){toast(errorText(error,g));return}
+ T.act(g,cards);selected=[];afterMove()
+}
+function summary(r){
+ const side=r.banker%2
+ return '<h3>'+team(r.team)+' · '+(side===r.team?t('Bank held','保庄'):t('Takeover','上庄'))+' +'+r.advance+'</h3>'+
+ split(t('Banker','庄家'),who(r.banker)+' · '+level(r.level)+' '+suit(r.trump))+
+ split(t('Challengers captured','闲家吃分'),r.captured)+split(t('Bottom','底牌'),T.sum(r.buried)+' × '+r.mult+' = '+r.bonus)+
+ '<p>'+names(r.buried)+'</p>'+split(t('Bank penalties','庄家罚分'),'+'+r.penalties[side])+split(t('Challenger penalties','闲家罚分'),'−'+r.penalties[1-side])+
+ split(t('Challenger score','闲家总分'),r.score)+[0,1].map(i=>split(team(i),level(r.before[i])+' → '+level(r.after[i]))).join('')
+}
+function reviewButtons(){
+ return btn('review',t('Strategy review','策略复盘'),'full plain')+btn('export',t('Export replay','导出回放'),'full')
+}
+// Never pass an unfinished deal to omniscient review or export.
+function completedDeals(){
+ const end=g.phase==='done'||g.phase==='settle'?g.logs.length:g.logs.findLastIndex(e=>e.phase==='start')
+ return {config:g.config,logs:g.logs.slice(0,end)}
+}
+function result(){
+ const end=g.phase==='done'
+ const r=g.results.at(-1)
+ open(end?(g.winner===0?t('Your team wins','我方获胜'):t('Rivals win','对方获胜')):t('Deal ','牌局 ')+g.round,summary(r)+
+ '<p>'+(end?t('Bank held at ace.','打A保庄成功。'):t('Next banker · ','下局庄家 · ')+who(r.next))+'</p>'+
+ (end&&saveFailed?'<p>'+t('Could not save. Export before leaving.','无法保存，请在退出前导出回放。')+'</p>':'')+reviewButtons()+(end?btn('lobby',t('New match','新比赛'),'full'):btn('next',t('Next deal','下一局')+icon('next'),'gold full')))
+}
+function history(){
+ const mine=g.banker===0&&g.buried.length?'<p>'+t('Your bottom · ','你的底牌 · ')+names(g.buried)+'</p>':''
+ const moves=ms=>ms.map(m=>split(who(m.seat),m.attempt?names(m.attempt)+' → '+names(m.cards)+' (−'+10*m.attempt.length+')':names(m.cards))).join('')
+ open(t('Table history','牌局记录'),configText(g.config)+(g.results.length?reviewButtons():'')+mine+
+ split(t('Penalties','罚分'),team(0)+' '+g.penalties[0]+' · '+team(1)+' '+g.penalties[1])+
+ (g.reveal===null?'':split(t('Revealed','亮牌'),cnCard(g.reveal)))+
+ '<details><summary>'+t('Declaration history','叫主记录')+'</summary>'+
+ g.logs.slice(g.logs.findLastIndex(m=>m.phase==='start')+1).filter(m=>m.phase==='deal'||m.phase==='final').map((m,i)=>split((i<100?'#'+(i+1):phaseLabel('final'))+' · '+who(m.seat),names(m.cards))).join('')+'</details>'+
+ g.bids.map(b=>split('#'+b.dealt+' · '+who(b.seat),names(b.cards))).join('')+
+ '<h3>'+t('Current trick','当前墩')+'</h3>'+moves(g.trick)+
+ g.tricks.slice().reverse().map((tr,i)=>'<h3>#'+(g.tricks.length-i)+' · '+who(tr.winner)+' +'+tr.points+'</h3>'+moves(tr.moves)).join('')+
+ g.results.slice().reverse().map(r=>'<details><summary>'+t('Deal ','牌局 ')+r.round+'</summary>'+summary(r)+'</details>').join(''))
+}
+const configText=c=>'<p>'+t('Seed ','种子 ')+c.seed+' · '+(c.fallback==='none'?t('No trump fallback','默认无主'):t('Bottom reveal','亮底定主'))+' · '+(c.throws?t('Throws on','可甩牌'):t('Throws off','禁甩牌'))+'</p>'
+function humanReview(v){
+ const suggestion=T.policy(v,'hard')
+ return '<h3>'+t('Advisor · retrospective','复盘建议')+'</h3><p>'+t('Using only what you knew then','仅根据你当时可见的信息')+' · '+names(suggestion.cards)+'</p>'+analysisText(v,suggestion)
+}
+function analysisText(v,event) {
+ const {why,cards}=event
+ if(!why)return '<p>'+t('Human choice. No decision evidence recorded.','真人选择，无决策依据记录。')+'</p>'
+ const pending=T.sum(v.trick.flatMap(m=>m.cards))
+ const fact=v.phase==='play'?(v.lead?who(T.winner(v))+t(' ahead · ','领先 · ')+pending+t(' points on table','分在桌面'):t('Leading the trick','本墩领出')):v.phase==='bury'?t('Banker holds 33 cards','庄家持33张牌'):v.declared?who(v.declared.seat)+' · '+names(v.declared.cards):t('No declaration','无人叫主')
+ return split(t('Observed','已知'),fact)+'<h3>'+t('Reason','依据')+'</h3><p>'+whyText(why.reason,why.detail)+'</p>'+
+ (why.tie?'<p>'+t('Equal scores. A seeded tie-break chose between them.','候选分数相同，按可复现随机数选择。')+'</p>':'')+
+ (why.alt?'<details><summary>'+t('Compare · ','比较 · ')+names(why.alt)+'</summary><p>'+whyText(why.other,why.other==='support'?[T.same({...v,trump:-1},v.hand,T.suit(why.alt[0])).length]:why.detail)+'</p>'+comparison(v,cards,why.alt)+'</details>':'')+
+ '<p>'+t('Unknown · Other hands and future actions. Estimates use only this seat’s observations.','未知 · 他人手牌及后续行动。估计只根据该座位可见信息。')+'</p>'
+}
+function comparison(v,cs,alt){
+ const metrics=a=>v.phase==='deal'||v.phase==='final'?a.length?t('Adds ','新增 ')+T.same({...v,trump:-1},v.hand,T.suit(a[0])).length+t(' ordinary cards to trump.','张普通牌成为主牌。'):t('Leaves the call unchanged.','不改变当前叫主。'):
+ T.sum(a)+t(' pts','分')+' · '+T.same(v,a,4).length+t(' trumps','张主牌')+(v.lead?' · '+(T.winner(v,v.trick.concat({seat:v.seat,cards:a}))===v.seat?t('would lead','暂时领先'):t('behind','未领先')):'')
+ return split(t('Choice','选择'),metrics(cs))+split(t('Alternative','备选'),metrics(alt))
+}
+function hint(){
+ const v=T.perspective(g);advice=T.policy(v)
+ open(t('Advice','建议'),'<h3>'+names(advice.cards)+'</h3>'+analysisText(v,advice)+
+ btn('selectAdvice',advice.cards.length?t('Select cards','选中建议牌'):t('Back to table','回到牌桌'),'gold full'))
+}
+let dataReview,reviewIndex=1,filterSeat=-1,filterPhase='',roundStarts=[]
+function loadReview(data,latest=false){
+ dataReview=data;reviewIndex=1;filterSeat=-1;filterPhase=''
+ roundStarts=data.logs.flatMap((m,i)=>m.phase==='start'?[i]:[])
+ filterSeat=2
+ filterPhase='play'
+ reviewIndex=roundStarts[latest?roundStarts.length-1:0]+1
+ review()
+}
+function review(delta=0,round=null){
+ const logs=dataReview.logs
+ let indices=logs.flatMap((m,i)=>m.phase!=='start'&&(filterSeat===-1||m.seat===filterSeat)&&(!filterPhase||m.phase===filterPhase)?[i]:[])
+ if(round&& !indices.some(i=>i>=roundStarts[round-1]&&i<(roundStarts[round]||logs.length)))indices=[]
+ let pos=indices.findIndex(i=>i>=reviewIndex);if(pos<0)pos=indices.length-1
+ pos=Math.max(0,Math.min(indices.length-1,pos+delta))
+ reviewIndex=indices[pos]||reviewIndex||1
+ const choices=(items,current)=>items.map(([val,label])=>'<option value="'+val+'" '+(val===current?'selected':'')+'>'+label+'</option>').join('')
+ const event=logs[reviewIndex],r=T.replay(dataReview,reviewIndex),v=T.perspective(r)
+ const later=T.replay(dataReview,roundStarts[r.round]||logs.length)
+ const filters='<div class="filters"><select id="reviewSeat">'+choices([[-1,t('All seats','全部')],...[0,1,2,3].map(i=>[i,who(i)])],filterSeat)+'</select><select id="reviewPhase">'+choices([['',t('All moves','全部')],...['deal','final','bury','play'].map(p=>[p,phaseLabel(p)])],filterPhase)+'</select><select id="reviewRound">'+choices(roundStarts.map((_,i)=>[i+1,t('Deal ','牌局 ')+(i+1)]),r.round)+'</select></div>'
+ const controls='<div class="filters">'+btn('prev',icon('prev'),'plain','aria-label="'+t('Previous','上一步')+'"')+'<input id="reviewRange" type="range" min="0" max="'+(indices.length-1)+'" value="'+pos+'" data-pos="'+pos+'">'+(pos+1)+'/'+indices.length+btn('forward',icon('next'),'plain','aria-label="'+t('Next','下一步')+'"')+'</div>'
+ open(t('Strategy review','策略复盘'),filters+(indices.length?controls+
+ '<h3>'+who(event.seat)+' · '+phaseLabel(event.phase)+' · '+(event.why?difficulty(event.why.difficulty):t('Human','真人'))+'</h3>'+
+ '<strong>'+names(event.cards)+'</strong>'+ (event.actual?' → '+names(event.actual)+' (−'+10*event.cards.length+')':'')+
+ '<p>'+t('Hand','手牌')+' · '+names(T.sorted(r,v.hand))+'</p>'+
+ (v.trick.length?v.trick.map(m=>split(who(m.seat),names(m.cards))).join(''):'')+
+ split(t('Level · Trump','级牌 · 主花色'),level(r.level)+' · '+suit(r.trump))+
+ (event.why?analysisText(v,event):humanReview(v))+
+ (g&&g.phase==='settle'?btn('result',t('Back to deal result','返回本局结算'),'full plain'):'')+
+ '<details><summary>'+t('Omniscient view','全知视角')+'</summary>'+r.hands.map((h,i)=>split(who(i),names(T.sorted(r,h)))).join('')+split(t('Original bottom','原始底牌'),names(r.deck.slice(100)))+'</details>'+
+ '<details><summary>'+t('Later outcome','后续结果')+'</summary>'+summary(later.results.at(-1))+'</details>'+configText(r.config):'<p>'+t('No matching moves.','无匹配操作。')+'</p>'))
+}
+function archives(){
+ const keys=Object.keys(storage).filter(k=>/^tractor-v1-\d+$/.test(k)).sort().reverse()
+ open(t('Replays','回放'),keys.map(k=>{
+ const d=get(k)
+ return btn('archive-'+k,'<div>'+new Date(+k.split('-').pop()).toLocaleString()+configText(d.config)+'</div>'+icon('next'),'full plain')
+ }).join('')||'<p>'+t('Finished matches are saved on this device.','已完成的比赛会保存在本设备。')+'</p>')
+}
+function lobby(){
+ if(g) save()
+ clearTimeout(timer);selected=[];thinking=waiting=false;g=null;draft.seed=seed();draw()
+}
+function begin(){
+ if(!draft.seed)draft.seed=seed()
+ waiting=false;selected=[];g=T.create(draft)
+ proceed()
+}
+document.addEventListener('input',e=>{if(e.target.id==='seed')draft.seed=e.target.value=e.target.value.replace(/[^0-9]/g,'')})
+document.addEventListener('change',e=>{
+ const el=e.target
+ if(el.dataset.bot)draft.bots[el.dataset.bot]=el.value
+ if(el.id==='fallback')draft.fallback=el.value
+ if(el.id==='throws')draft.throws=el.checked
+ if(el.id==='reviewSeat'){filterSeat=+el.value;review()}
+ if(el.id==='reviewPhase'){filterPhase=el.value;review()}
+ if(el.id==='reviewRange')review(+el.value-Number(el.dataset.pos))
+ if(el.id==='reviewRound'){reviewIndex=roundStarts[el.value-1]+1;review(0,+el.value)}
+})
+document.addEventListener('click',e=>{
+ const item=e.target.closest('button')
+ if(!item)return
+ const a=item.dataset.action
+ if(a!=='sound')ding(480)
+ if(modal.open)modal.close()
+ if(a==='lang'){zh=!zh;pref('tractor-language',zh?'zh':'en');draw()}
+ else if(a==='sound'){sound=!sound;pref('tractor-sound',sound?'on':'off');ding();draw()}
+ else if(a==='dice'){draft.seed=seed();draw()}
+ else if(a==='rules')open(t('How to play','玩法规则'),help())
+ else if(a==='begin'){
+  if(resumable)open(t('Replace saved match?','替换未完成的比赛？'),btn('replace',t('Start over','重新开始'),'gold full'))
+  else begin()
+ }
+ else if(a==='replace')begin()
+ else if(a==='resume'){g=T.replay(resumable);proceed()}
+ else if(a==='card'&&g&&!thinking&&!waiting&&g.turn===0){
+  let c=+item.dataset.id
+  selected=selected.includes(c)?selected.filter(x=>x!==c):selected.concat(c)
+  item.classList.toggle('picked',selected.includes(c))
+  item.setAttribute('aria-pressed',selected.includes(c))
+  document.querySelector('.caption strong').textContent=status()
+ }
+ else if(a==='clear'){selected=[];draw()}
+ else if(a==='hint')hint()
+ else if(a==='selectAdvice'){selected=advice.cards;draw()}
+ else if(a==='pass')submit([])
+ else if(a==='commit')submit(selected)
+ else if(a==='continue')nextTrick()
+ else if(a==='next'){T.step(g);proceed()}
+ else if(a==='result')result()
+ else if(a==='history')history()
+ else if(a==='lobby')lobby()
+ else if(a==='archive')archives()
+ else if(a.startsWith('archive-'))loadReview(get(a.slice(8)))
+ else if(a==='review')loadReview(completedDeals(),true)
+ else if(a==='forward')review(1)
+ else if(a==='prev')review(-1)
+ else if(a==='export'){
+  const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([JSON.stringify(completedDeals())],{type:'application/json'}));el.download='tractor-'+g.config.seed+'.json';el.click();setTimeout(()=>URL.revokeObjectURL(el.href),5000)
+ }
+ else if(a==='menu')open(t('Match','比赛'),configText(g.config)+[1,2,3].map(i=>split(who(i),difficulty(g.config.bots[i]))).join('')+
+ btn('archive',t('Replays','回放'),'full plain')+btn('lobby',t('Return to lobby','返回大厅'),'gold full'))
+})
+draw()
+
+window.addEventListener('resize',()=>{if(g)draw()})
+window.addEventListener('pagehide',()=>{if(g)save()})
+</script></body></html>
