@@ -1,5 +1,7 @@
 # Tractor · 双升
 
+[Play Tractor online · 在线玩拖拉机](https://mingzhu2026.github.io/game-tractor/)
+
 Open **index.html** in a modern browser. The single file contains the game, all artwork, rules in English and Simplified Chinese, and synthesized sound. It needs no installation or network. Use the same browser profile and file location to resume. Device storage permissions and quota affect saves. Private browsing can discard them.
 
 ## Play
