@@ -1,0 +1,10 @@
+{
+  "name": "Tractor",
+  "version": "0.1.0-playtest",
+  "run": "RUN-0005",
+  "factoryCommit": "322a8df264176a42e47d77894c41fc53ed6be052",
+  "input": "BRIEF.md",
+  "sha256": "b1250711dab1e950cc577a3c35110d9112074f0818857a462a5d82441eee0844",
+  "model": "gpt-6.3-astra",
+  "entry": "index.html"
+}
