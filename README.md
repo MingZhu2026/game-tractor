@@ -1,6 +1,6 @@
 # Tractor · 双升
 
-[Play Tractor online · 在线玩拖拉机](https://mingzhu2026.github.io/game-tractor/)
+[Play Tractor online · 在线玩拖拉机](https://mingzhu2026.github.io/game-tractor/?v=0.1.0)
 
 Open **index.html** in a modern browser. The single file contains the game, all artwork, rules in English and Simplified Chinese, and synthesized sound. It needs no installation or network. Use the same browser profile and file location to resume. Device storage permissions and quota affect saves. Private browsing can discard them.
 
@@ -27,4 +27,4 @@ const restored = T.replay(saved)
 
 Seats run south, east, north, west. Even seats are team 0. The referee handles hidden cards. The policy receives a limited player view through T.perspective. Easy samples generated legal options, Medium emphasizes immediate strength, and Hard weighs points, partnership, trump expense, pairs and public information. The search samples some complex combinations and restricts suggested throws to conservative attempts. Recorded moves and decision evidence drive replay.
 
-In playtest 0.2.1, the current declarer can reinforce a single only with the matching level pair in the original suit. Another seat can challenge with a level pair of another suit. Historical replays retain their original declarations.
+In v0.1.0 (formerly labeled 0.2.1-playtest), the current declarer can reinforce a single only with the matching level pair in the original suit. Another seat can challenge with a level pair of another suit. Historical replays retain their original declarations.
