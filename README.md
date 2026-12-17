@@ -1,12 +1,12 @@
 # Tractor · 双升
 
-[Play Tractor online · 在线玩拖拉机](https://mingzhu2026.github.io/game-tractor/?v=0.2.0)
+[Play Tractor online · 在线玩拖拉机](https://mingzhu2026.github.io/game-tractor/?v=1.0.0)
 
 Open **index.html** in a modern browser. The single file contains the game, all artwork, rules in English and Simplified Chinese, and synthesized sound. It needs no installation or network. Use the same browser profile and file location to resume. Device storage permissions and quota affect saves. Private browsing can discard them.
 
-## v0.2.0 · Strategy playtest
+## v1.0.0 · Stable release
 
-[Download the offline game](https://mingzhu2026.github.io/game-tractor/Tractor-0.2.0.zip) · [Original release](https://github.com/MingZhu2026/game-tractor/releases/tag/v0.1.0) · [Reproduce the strategy tests](research/README.md)
+[Download the offline game](https://mingzhu2026.github.io/game-tractor/Tractor-1.0.0.zip) · [Original release](https://github.com/MingZhu2026/game-tractor/releases/tag/v0.1.0) · [Reproduce the strategy tests](research/README.md)
 
 | Level | Decisions |
 |---|---|

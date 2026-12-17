@@ -12,7 +12,7 @@ with sync_playwright() as p:
  def click(a):page.locator('[data-action="'+a+'"]').first.click()
  assert page.locator('[data-action="sim"]').count()==0
  assert page.locator('#throws').count()==0
- assert 'v0.2.0' in page.locator('body').inner_text()
+ assert 'v1.0.0' in page.locator('body').inner_text()
  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
  page.fill('#seed','2417787')
  click('begin')
