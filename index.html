@@ -284,8 +284,9 @@ function rng(seed) {
   for(const c of String(seed)) a=Math.imul(a^c.charCodeAt(0),16777619)
   return ()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t^=t+Math.imul(t^(t>>>7),61|t);return ((t^(t>>>14))>>>0)/4294967296}
 }
-function create(options={},deck) {
-  const config={seed:String(options.seed??'1'),throws:!!options.throws,fallback:options.fallback==='reveal'?'reveal':'none',bots:(options.bots||['hard','medium','hard','medium']).map(b=>b.toLowerCase()),version:1}
+function create(options={},deck) {return init(options,deck,false)}
+function init(options,deck,legacy) {
+  const config={seed:String(options.seed??'1'),throws:legacy?!!options.throws:true,fallback:options.fallback==='reveal'?'reveal':'none',bots:(options.bots||['hard','medium','hard','medium']).map(b=>b.toLowerCase()),version:legacy?1:2}
   const g={config,levels:[2,2],round:0,banker:null,winner:null,logs:[],results:[]}
   start(g,deck)
   return g
@@ -473,8 +474,65 @@ function candidates(v,random=rng('choices')) {
     seen.add(key);return !validate(v,a)
   })
 }
+// Allocate eight discards across effective suits. Each state holds the
+// cheapest plan for its card count, including whole-suit void bonuses.
+function planBottom(v) {
+  let plans=[{cost:0,cards:[]}]
+  for(let s=0;s<5;s++){
+    const pool=same(v,v.hand,s)
+    const cost=c=>tier(v,c)+points(c)*4+(s===4?48:0)+
+      (tier(v,c)>=11?32:0)+(pool.includes((c+54)%108)?24:0)
+    pool.sort((a,b)=>cost(a)-cost(b))
+    const next=[]
+    for(const p of plans) for(let n=0;n<=Math.min(8-p.cards.length,pool.length);n++){
+      const cards=p.cards.concat(pool.slice(0,n))
+      const value=p.cost+pool.slice(0,n).reduce((a,c)=>a+cost(c),0)-
+        (s!==4&&n&&n===pool.length?42:0)
+      if(!next[cards.length]||value<next[cards.length].cost)
+        next[cards.length]={cards,cost:value}
+    }
+    plans=next
+  }
+  return plans[8].cards
+}
+
+// Failing to follow every card proves a void. With enough cards of
+// the led suit, failure to match a simple pair proves no such pair remains.
+function memory(v) {
+  const voids=Array(4).fill(0), noPair=Array(4).fill(0)
+  for(const t of v.tricks){
+    const s=t.lead.s
+    for(const m of t.moves.slice(1)){
+      if(m.cards.some(c=>effective(v,c)!==s)) voids[m.seat]|=1<<s
+      else if(t.lead.shape.length===1&&t.lead.shape[0]===2&&!pairs(m.cards).length)
+        noPair[m.seat]|=1<<s
+    }
+  }
+  return {voids,noPair}
+}
+function countPool(v,known){
+  const high=[-1,-1,-1,-1,-1], pair=high.slice(), left=high.map(()=>0)
+  for(let c=0;c<108;c++) if(!known.has(c)){
+    const s=effective(v,c),r=tier(v,c)
+    left[s]++
+    high[s]=Math.max(high[s],r)
+    if(c<54&&!known.has(c+54))pair[s]=Math.max(pair[s],r)
+  }
+  return {high,pair,left}
+}
+// Research IDs remain available to reproduce the league without changing
+// saved difficulty names. Only the public three levels appear in the UI.
 function policy(v,difficulty='hard') {
-  const easy=difficulty==='easy',hard=difficulty==='hard'
+  const strategy = {easy:'simple',medium:'original',hard:'throw'}[difficulty] || difficulty
+  const decision = strategyPolicy(v,strategy)
+  decision.why.difficulty = difficulty
+  return decision
+}
+function strategyPolicy(v,difficulty) {
+  const tempo=difficulty==='tempo'
+  const plan=tempo||['plan','count','infer','throw','control'].includes(difficulty)
+  const counting=plan&&difficulty!=='plan', infer=tempo||['infer','throw','control'].includes(difficulty), control=tempo||difficulty==='control'
+  const easy=difficulty==='random',hard=difficulty==='original'||difficulty==='basic'||difficulty==='simple'||plan
   // A reproducible tie stream, keyed by legal observations only.
   const random=rng([v.round,v.phase,v.seat,v.dealt,v.passes,v.hand.join('.')].join('/'))
   const choose=(entries)=>{
@@ -505,6 +563,7 @@ function policy(v,difficulty='hard') {
     const cost=c=>tier(v,c)+(effective(v,c)===4?35:0)+(hard?points(c)*5+(v.hand.includes((c+54)%108)?12:0)+(tier(v,c)===11?14:0):0)
     const sortedBy=f=>v.hand.map(c=>[c,f(c)]).sort((a,b)=>a[1]-b[1]).map(a=>a[0])
     const first=sortedBy(easy?random:cost)
+    if(plan) return {cards:planBottom(v),why:{difficulty,reason:'voidPlan'}}
     const alt=first.slice(0,7).concat(first[8])
     return {cards:first.slice(0,8),why:{difficulty,reason:easy?'random':hard?'burySafe':'buryLow',alt,other:'swap'}}
   }
@@ -516,6 +575,18 @@ function policy(v,difficulty='hard') {
       let ceiling=-1
       for(let c=0;c<108;c++) if(!out.has(c)&&effective(v,c)===s) ceiling=Math.max(ceiling,tier(v,c))
       const safe=same(v,v.hand,s).filter(c=>tier(v,c)>=ceiling)
+      if(control||difficulty==='throw'){
+        const unseen=[]
+        for(let c=0;c<108;c++)if(!out.has(c)&&effective(v,c)===s)unseen.push(c)
+        const hand=same(v,v.hand,s)
+        // Only add whole groups. Recheck the combined shape after merging.
+        const block=parts(v,hand).filter(group=>group.length===1?top(v,group)>=ceiling:
+          !runs(v,unseen,group.length/2).some(r=>top(v,r)>top(v,group))).flat()
+        const shape=parts(v,block)
+        if(block.length>safe.length&&shape.length>1&&shape.every(group=>
+          group.length===1?top(v,group)>=ceiling:!runs(v,unseen,group.length/2).some(r=>top(v,r)>top(v,group))))
+          options.push(block)
+      }
       if(safe.length>1&&parts(v,safe).length>1) options.push(safe)
     }
   }
@@ -527,9 +598,12 @@ function policy(v,difficulty='hard') {
   const links=hard?[0,1,2,3,4].flatMap(s=>runs(v,same(v,v.hand,s),2)):[]
   const played=v.tricks.flatMap(t=>t.moves.flatMap(m=>m.cards))
   const known=new Set(played.concat(v.hand,v.buried))
+  const mem=infer?memory(v):null
+  if(counting) for(const m of v.trick) for(const c of m.cards) known.add(c)
+  const pool=counting?countPool(v,known):null
   const bestInSuit=[0,1,2,3,4].map(s=>{
     let max=-1
-    if(hard&&!led) for(let c=0;c<108;c++) if(!known.has(c)&&effective(v,c)===s) max=Math.max(max,tier(v,c))
+    if(hard&&!led&&difficulty!=='basic') for(let c=0;c<108;c++) if(!known.has(c)&&effective(v,c)===s) max=Math.max(max,tier(v,c))
     return max
   })
   return choose(options.map(cards=>{
@@ -540,11 +614,11 @@ function policy(v,difficulty='hard') {
     if(!led) {
       if(v.throws&&cards.length>1&&parts(v,cards).length>1) return {cards,score:hard?128:21,reason:'safeThrow'}
       const long=cards.length>1, clear=high>=bestInSuit[s]
-      if(hard) {
+      if(hard&&difficulty!=='simple') {
         const count=same(v,v.hand,s).length
         const flush=trump&&v.banker%2===mine&&count>=v.hand.length*.42
         score=(clear?40:0)+(long?24:0)+(long||clear?high:-high)-split*23+(trump?flush?15:-22:0)+cards.length*3-(clear?0:pts*1.6)-count*.2
-        reason=clear?'master':long?'shape':flush?'draw':'probe'
+        reason=difficulty==='basic'?'high':clear?'master':long?'shape':flush?'draw':'probe'
         detail=[bestInSuit[s],count]
       } else {score=high+(long?6:0);reason=long?'shape':'high'}
     } else {
@@ -566,6 +640,96 @@ function policy(v,difficulty='hard') {
           reason='save'
         }
         detail=[pending,split]
+      }
+    }
+    if(plan){
+      if(!led){
+        // Cash long combinations before opponents can run out of suit.
+        if(!trump&&cards.length>1) {
+          score+=30+cards.length*3
+          reason='shape'
+        }
+        if(!trump&&cards.length===1&&same(v,v.hand,s).length===1)score+=14
+        if(trump&&cards.length>1&&v.hand.length>6)score-=20
+      } else {
+        const closing=v.trick.length===3
+        const take=winner(v,v.trick.concat({seat:v.seat,cards}))===v.seat
+        if(!partner&&take&&closing) score+=20+pending
+        if(!partner&&!take) score-=split*10
+        if(!partner&&take&&pending===0&&!pts&&s===4&&led.s!==4&&v.hand.length>5)score-=20
+        if(!take&&!partner&&cards.length===1&&s!==4&&led.s!==s&&same(v,v.hand,s).length===1)score+=5
+      }
+    }
+    if(counting&&!led){
+      if(cards.length===2&&pool.pair[s]<high){
+        score+=42+pts*1.6
+        reason='topPair'
+      }
+      if(!trump&&pool.left[s]<5)score-=22+pts
+      if(trump&&pool.left[4]===0)score-=28
+    }
+    if(counting&&led&&cards.length===1&&v.trick.length<3){
+      const take=winner(v,v.trick.concat({seat:v.seat,cards}))===v.seat
+      const current=v.trick.find(m=>m.seat===winner(v)).cards[0]
+      const cs=effective(v,current)
+      if(partner&&!take&&tier(v,current)<pool.high[cs]){
+        score-=pts*4.5
+        reason='risk'
+      }
+      if(!partner&&take&&pending+pts>=5&&high>=pool.high[s]){
+        score+=22
+        reason='cash'
+      }
+    }
+    if(mem){
+      const rivals=[next(v.seat),(v.seat+3)%4]
+      const canCut=(i,s)=>s!==4&&(mem.voids[i]&(1<<s))&&!(mem.voids[i]&16)&&pool.left[4]>0
+      if(!led&&s!==4){
+        if(rivals.some(i=>canCut(i,s)))score-=48+pts*2
+        else if(canCut((v.seat+2)%4,s)){
+          score+=22
+          reason='partnerVoid'
+        }
+        if(cards.length===2&&rivals.every(i=>mem.noPair[i]&(1<<s)))score+=24
+      } else if(led&&partner&&v.trick.length===2&&canCut(next(v.seat),led.s)){
+        score-=pts*5
+        reason='cutRisk'
+      }
+    }
+    if(control){
+      if(!led){
+        if(!trump&&cards.length===1&&high>=pool.high[s]&&!split)score+=30
+        if(trump&&cards.length===1&&high<11&&same(v,v.hand,4).length*3>pool.left[4]+3){
+          score+=38
+          reason='pullTrump'
+        }
+      } else {
+        const take=winner(v,v.trick.concat({seat:v.seat,cards}))===v.seat
+        if(!partner&&take&&pending+pts>0&&v.trick.length<3){
+          score+=high*2
+          reason='contest'
+        }
+        if(!partner&&!take&&trump&&s!==led.s)score-=30
+        if(partner&&!take&&s===4&&s!==led.s)score-=24
+        if(!partner&&take&&pending+pts===0&&v.hand.length>3)score-=18
+      }
+    }
+    if(tempo){
+      // When leading, cash sure winners early, keep strong trumps for
+      // controlling the bottom, and avoid feeding points into a known cut.
+      if(!led){
+        const cuts=[next(v.seat),(v.seat+3)%4].some(i=>
+          (mem.voids[i]&(1<<s))&&!(mem.voids[i]&16)&&pool.left[4])
+        if(!trump&&cuts)score-=30
+        if(!trump&&cards.length===1&&high<pool.high[s]&&pts)score-=30
+        if(!trump&&cards.length===2&&high>=pool.pair[s])score+=25
+        if(trump&&high>=12&&v.hand.length>5)score-=30
+      } else {
+        const take=winner(v,v.trick.concat({seat:v.seat,cards}))===v.seat
+        if(!take&&!partner&&trump&&high>=12)score-=25
+        if(!partner&&take&&pending+pts>=10&&v.trick.length<3)score+=high
+        if(partner&&v.trick.length===3&&!take)score+=pts*4
+        if(!partner&&take&&v.trick.length===3&&pending+pts===0)score-=18
       }
     }
     if(hard&&links.length) {
@@ -590,7 +754,7 @@ function simulate(config) {
 }
 function record(g) { return {config:g.config,logs:g.logs} }
 function replay(data,end=data.logs.length) {
-  const g=create(data.config,data.logs[0].deck)
+  const g=init(data.config,data.logs[0].deck,data.config.version===1)
   for(let i=1;i<end;i++) {
     const event=data.logs[i]
     act(g,event.cards,event.why,event)
@@ -598,7 +762,7 @@ function replay(data,end=data.logs.length) {
   return g
 }
 return {SUITS,RANKS,suit,rank,face,name,points,sum,effective,tier,sorted,parts,runs,follows,strengths,power,winner,multiplier,advancement,
-  create,perspective,validate,declarations,candidates,policy,act,step,simulate,record,replay,settle,remove,same,top}
+  memory,countPool,planBottom,create,perspective,validate,declarations,candidates,policy,act,step,simulate,record,replay,settle,remove,same,top}
 })
 
 ;
@@ -698,11 +862,18 @@ const whyText=(code,d=[])=>({
  respect:t('A teammate already controls trump. Reinforcement would spend a challenge opportunity.','本队已控制主花色，优先保留反主机会。'),
  declare:t('Prefer the strongest available declaration.','优先选择最强的叫主方式。'),
  pass:t('Keep the present declaration unchanged.','保留当前叫主。'),
+ voidPlan:t('I weighed clearing a short suit against burying points, strong cards, trumps or pairs. Clearing a suit can let me trump it later.','扣底时权衡断门与保留分牌、大牌、主牌和对子的价值。断门后可能有机会毙牌。'),
+ topPair:t('No higher pair in this suit can be made from the unseen cards. A trump pair may still win.','未见牌无法组成更大的同门对子，副牌对子仍可能被主对毙掉。'),
+ risk:t('A higher card in this suit is still possible. Giving points to my partner here carries a risk.','外面可能还有更大的同门牌，此时给搭档送分有风险。'),
+ cash:t('Take the points with a card that no higher single in this suit can beat. An opponent may still trump a side suit.','用同门未见牌中没有更大单张能压过的牌抢分，副牌仍可能被毙。'),
+ partnerVoid:t('My partner ran out of this suit earlier. They may be able to trump it.','搭档之前已显示这门牌出完了，现在可能有机会毙牌。'),
+ cutRisk:t('The next player has shown a void and may trump. Consider keeping points back.','下家已显示断门，可能毙牌，考虑先保住分牌。'),
+ pullTrump:t('With plenty of trumps, draw out opposing trumps.','主牌充足，调主消耗对方主牌。'),
  burySafe:t('Keep points out of the bottom and protect trumps, high cards and pairs. This may leave weak side suits.','按分值、主牌、牌力和对子加权保留，避免底牌有分，但可能留下弱副牌。'),
  buryLow:t('Save trumps and high cards. A bottom with points is vulnerable.','优先保留主牌和大牌，底牌有分会有风险。'),
  swap:t('Exchange the last discard with the next candidate.','将最后一张底牌换成下一张候选牌。'),
  master:t('No higher card of this suit is unaccounted for. A void player may still trump an ordinary suit.','已知该花色没有更大的牌在外。若为副牌，缺门者仍可能毙牌。'),
- safeThrow:t('Every component is at least as high as any unseen card in this suit. A complete trump response may still win.','每组都不低于该花色未知牌的最高点数，仍可能被完整主牌组合毙掉。'),
+ safeThrow:t('The unseen cards cannot form a higher matching group in this suit. A complete trump response may still win.','该花色未见牌无法组成更大的同型牌组，仍可能被完整主牌组合毙掉。'),
  tractorLead:t('Lead connected pairs together to force a tractor response where possible.','连对一起领出，迫使能跟拖拉机的人跟出。'),
  splitRun:t('This response breaks a tractor. The choice accounts for that cost after following suit and shape.','此跟牌会拆散拖拉机。先满足跟牌要求，再权衡拆牌代价。'),
  shape:t('A pair or tractor restricts qualifying responses. It spends multiple cards.','对子或拖拉机能限制对方争墩的牌型，但消耗多张手牌。'),
@@ -718,21 +889,23 @@ const whyText=(code,d=[])=>({
 })[code]||''
 function help() {
  return t(`<h3>Two against two</h3>You and Jin sit opposite. Play counterclockwise. Your levels start at 2 and advance independently to ace. Win by banking at ace and holding the other team below 80.
+<h3>Computer players</h3>Easy favors higher leads. Medium tracks high cards and protects pairs and tractors. Hard also plans the bottom, counts possible pairs and remembers who ran out of each suit. Hints use Hard.
 <h3>Call trump</h3>Each of two decks includes both jokers. Receive 25 cards each. After each card the recipient can call with a level card or identical level pair. A pair beats a single. You may reinforce your own single only with a pair in the same suit while your call still stands. No jokers. Forced passes are automatic. After dealing, four consecutive passes end the final circuit. The final caller banks the first deal, or the first recipient if nobody calls. Later calls change only trump.
 <p>Without a call, use no trump suit or reveal the third card from the bottom, per setup. A revealed joker means no trump suit. The banker picks up all eight and locks away eight of 33.</p>
 <h3>Play a trick</h3>Gold marks trumps. High to low, big joker (BJ), small joker (SJ), trump level, other levels tied, then A–2 of trump suit skipping the level. Without a trump suit all levels tie. Ordinary suits skip the level too.
 <p>Banker leads a single, identical pair or tractor (consecutive pairs in one effective suit). At level 5, fours connect to sixes. Adjacent trump tiers connect, ties never do.</p>
 <p>Play equal counts. Exhaust the led suit before filling freely. Match pairs and tractors if possible. Otherwise repeatedly follow with the longest runs that fit, then pairs and singles. Only an exact match competes. If entirely void, a matching trump play beats ordinary cards. Earlier ties win. Winner leads next.</p>
-<h3>Optional throws</h3>Combine groups of one suit. Longest tractors come first, then pairs and singles. If any other hand, even your partner’s, can beat a component in suit, lose 10 per attempted card. Lead the weakest beatable component, shorter on ties. Follow successful throws in component order. Compare complete matches by trump, length then strongest within length.
+<h3>Compound throws</h3>Combine groups of one suit. Longest tractors come first, then pairs and singles. If any other hand, even your partner’s, can beat a component in suit, lose 10 per attempted card. Lead the weakest beatable component, shorter on ties. Follow successful throws in component order. Compare complete matches by trump, length then strongest within length.
 <h3>Score</h3>Fives count 5, tens and kings 10. Only challengers’ captures count. If challengers take the last trick, add buried points ×2 for a single, ×4 for a pair, ×2 raised to (pair count + 1) for a tractor, or × twice the card count for a successful throw. Add bankers’ penalties and subtract challengers’ penalties once.
 <p>At 0 or below, bankers advance 3. At 5–35 advance 2, at 40–75 advance 1. Banker’s partner takes over. At 80+, the next player banks and their team advances once per full 40 above 80. Advancement stops at ace.</p>`,
  `<h3>双人合作</h3>你与对面金虎组队，逆时针出牌。双方从2级分别升到A。坐庄打A并让闲家得分低于80即获胜。
+<h3>电脑难度</h3>简单偏好大牌领出。中等会记大牌，保护对子和拖拉机。困难还会规划扣底，推算外面可能的对子，记住各家断门情况。出牌提示使用困难策略。
 <h3>叫主与扣底</h3>两副牌含大小王，每人25张。每发一张，收牌者可用单张级牌或相同级牌对子叫主。只能用对子反单张，本人只能在自己的亮主仍有效时，用原花色级牌对子自保，不能换花色。王不能叫主。无选择时自动过。发完再叫，连续四人过则结束。首局最后叫主者坐庄，无人叫主则首位收牌者坐庄，以后叫主只改主花色。
 <p>无人叫主时按设置无主或亮底部倒数第三张，亮出王则无主。庄家拿八张底牌，再从33张中扣八张，不可更改。</p>
 <h3>打牌</h3>金色标记主牌。主牌从大到小为大王、小王、主级牌、并列副级牌、主花色A到2跳过级牌。无主时所有级牌并列。副牌也跳过级牌。
 <p>庄家首出单张、相同对子或同花色连续对子组成的拖拉机。打5时4和6相连。相邻主牌级别可连，相同级别不可连。</p>
 <p>跟出相同张数，优先跟足同花色，不够才自由补牌。有拖拉机、对子须跟，否则依次跟能放下的最长连对，再跟对子和单张。完整同型才可争墩。完全缺门时可用同型主牌毙副牌。相同大小先出为大。胜者领出下一墩。</p>
-<h3>可选甩牌</h3>同花色可组合，先分最长拖拉机，再分对子和单张。任一他家包括搭档能用同花色同型压过一组，按尝试总张数每张罚10分，只出能被压过的最小组，同点选短组。成功则依序跟牌，完整同型按主副、长度、同长度从大到小比较。
+<h3>甩牌</h3>同花色可组合，先分最长拖拉机，再分对子和单张。任一他家包括搭档能用同花色同型压过一组，按尝试总张数每张罚10分，只出能被压过的最小组，同点选短组。成功则依序跟牌，完整同型按主副、长度、同长度从大到小比较。
 <h3>积分与升级</h3>5计5分，10和K计10分。仅计闲家得分。闲家末墩取胜则底分另乘倍数，单张2、对子4、拖拉机2的（对数加1）次方、成功甩牌为总张数两倍。庄方罚分加上，闲方罚分扣除。
 <p>闲家得分不超过0，庄方升3级，5–35升2级，40–75升1级，搭档接庄。80及以上由下家接庄，超过80后每满40升1级。最高升至A。</p>`)
 }
@@ -740,7 +913,7 @@ function help() {
 ;
 const app=document.querySelector('#app'), modal=document.querySelector('#modal')
 const seed=()=>Math.floor(Math.random()*9e6+1e6).toString()
-let g=null, selected=[], draft={bots:['hard','medium','hard','medium'],seed:seed(),fallback:'none',throws:false}
+let g=null, selected=[], draft={bots:['hard','medium','hard','medium'],seed:seed(),fallback:'none'}
 let sound=storage.getItem('tractor-sound')!=='off',audio,timer,thinking=false,waiting=false,stopped=false,advice=null
 const key='tractor-v1-live', archive='tractor-v1-'
 const get=k=>{try{return JSON.parse(storage.getItem(k))}catch{return null}}
@@ -778,11 +951,10 @@ const split=(a,b)=>'<div class="split"><span>'+a+'</span><strong>'+b+'</strong><
 function home(){
  let bots=[2,3,1].map(i=>'<div class="bot">'+portrait(i)+'<div><b>'+who(i)+'</b><small>'+role(i)+(i===2?'':' · '+t('Rival','对手'))+'</small></div><select aria-label="'+role(i)+'" data-bot="'+i+'">'+['easy','medium','hard'].map(d=>'<option value="'+d+'" '+(d===draft.bots[i]?'selected':'')+'>'+difficulty(d)+'</option>').join('')+'</select></div>').join('')
  let hero='<div class="fan">'+['A♣','A♦','K♥','A♠','A♥'].map((s,i)=>'<div class="heroCard '+(i===0||i===3?'':'red')+'" style="--rot:'+((i-2)*16)+'deg"><b>'+s[0]+'<br>'+s[1]+'</b>'+(i===2?medallion()+portrait(2,true):'<em>'+s[1]+'</em>')+'<b>'+s[0]+'<br>'+s[1]+'</b></div>').join('')+'</div>'
- return '<section class="lobby"><div class="hero">'+hero+'<h1>'+t('Tractor','双升')+'</h1><div class="sub">'+t('DOUBLE SHENGJI','拖拉机 · TRACTOR')+'</div></div>'+
+ return '<section class="lobby"><div class="hero">'+hero+'<h1>'+t('Tractor','双升')+'</h1><div class="sub">'+t('DOUBLE SHENGJI','拖拉机 · TRACTOR')+' · v0.2.0'+'</div></div>'+
  '<div class="panel">'+(resumable?btn('resume',t('Resume match','继续比赛')+icon('next'),'gold full'):'')+
  '<h2>'+t('New match','新比赛')+'</h2>'+bots+
  '<div class="options"><label>'+t('If nobody declares','无人叫主时')+'<select id="fallback"><option value="none">'+t('No trump suit','无主')+'</option><option value="reveal" '+(draft.fallback==='reveal'?'selected':'')+'>'+t('Bottom reveal','亮底定主')+'</option></select></label>'+
- '<label>'+t('Compound throws','允许甩牌')+'<input id="throws" type="checkbox" '+(draft.throws?'checked':'')+'></label>'+
  '<label>'+t('Deal seed','发牌种子')+'<span><input inputmode="numeric" maxlength="12" aria-label="'+t('Deal seed','发牌种子')+'" value="'+draft.seed+'" id="seed">'+btn('dice',icon('dice'),'nav','aria-label="'+t('Random seed','随机种子')+'"')+'</span></label></div>'+
  btn('begin',t('Start match','开始比赛')+icon('next'),'gold full')+
  '</div></section>'
@@ -999,7 +1171,6 @@ document.addEventListener('change',e=>{
  const el=e.target
  if(el.dataset.bot)draft.bots[el.dataset.bot]=el.value
  if(el.id==='fallback')draft.fallback=el.value
- if(el.id==='throws')draft.throws=el.checked
  if(el.id==='reviewSeat'){filterSeat=+el.value;review()}
  if(el.id==='reviewPhase'){filterPhase=el.value;review()}
  if(el.id==='reviewRange')review(+el.value-Number(el.dataset.pos))
@@ -1020,7 +1191,7 @@ document.addEventListener('click',e=>{
   else begin()
  }
  else if(a==='replace')begin()
- else if(a==='resume'){g=T.replay(resumable);proceed()}
+ else if(a==='resume'){g=T.replay(resumable);g.config.throws=true;g.config.version=2;proceed()}
  else if(a==='card'&&g&&!thinking&&!waiting&&g.turn===0){
   let c=+item.dataset.id
   selected=selected.includes(c)?selected.filter(x=>x!==c):selected.concat(c)
