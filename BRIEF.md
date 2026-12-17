@@ -1,27 +1,32 @@
 # Tractor (Double Shengji)
 
-**L2 functional specification · Draft 2**
+**L2 functional specification · Draft 4 · v0.2.0**
 
-Configure the undeclared-trump fallback and throws independently before the match. Keep both settings fixed and record them in replays. Provisional details are marked for review.
+Always allow compound throws. Configure the undeclared-trump fallback before play and record it in replays. Provisional details are marked for review.
 
 ## 1. Product vision and scope
 
 A human partners with the computer opposite them against two computer opponents. Make teamwork rewarding and let players discover why their partner acted as they did. Choose presentation, interactions and strategy freely.
 
 - Support English and Simplified Chinese on desktop and mobile browsers without accounts or installation. Complete matches, advice and replay work offline. Provide premium visuals, animation, sound and reduced motion. Brief reactions from teammates and rivals may reflect public outcomes without signaling hidden information.
-- Help players organize two decks, recognize trumps and legal combinations, revise uncommitted selections and inspect the banker, level rank, team levels, current points and public moves. Explain illegal actions and deal settlements.
+- Always group the hand by effective suit, trumps first. Keep identical cards together in rank order so consecutive pairs are easy to spot. Update grouping when trump changes. Omit manual sorting and pair-first modes. Help players recognize trumps and legal combinations, revise uncommitted selections and inspect the banker, level rank, team levels, current points and public moves. Explain illegal actions and deal settlements.
 - Set Easy, Medium or Hard independently for each computer. Optimize team match wins. Over sufficiently many comparable matches, two Hard players should significantly outperform two Medium players, and two Medium players should significantly outperform two Easy players. Mixed teams have no prescribed ordering. Choose strategies freely.
 - Each seat may use only its own hand, information it legally observed and the public record available at that moment. No access to hidden partner or opponent cards, another player's private bottom, seeds, future information or private communication between bots.
 
-### 1.1 Advice and replay
+**Hard partnership play.** Recognize the value of keeping consecutive pairs together. If the only cards left on lead are 9♣ 9♣ 10♣ 10♣ and both ranks are ordinary, lead the tractor together. When following a pair, prefer a spare pair if it serves the team equally well. Following obligations take priority. Splitting a tractor can be forced or strategically justified. Explain the trade-off when it affects the decision. This is a strategy expectation, and a human remains free to make any legal play.
+
+### 1.1 Advice and strategy review
 
 Offer on-demand history, recommendations and deeper analysis. For declaring or challenging trump, burying and playing cards, suggest legal actions from the human's perspective. Explain evidence, trade-offs and uncertainty. Compare a plausible alternative when available. Never commit a choice for the human.
 
-After a match, let the player inspect each computer decision, especially the partner's. Describe the factors that actually affected the choice. Distinguish facts, inferences and unknowns. Identify forced actions and random tie breaks honestly. Never invent missing reasons. Label omniscient review and later outcomes separately from the original decision.
+**Review every completed deal.** Offer strategy review at settlement and through History during subsequent deals. Open on the partner’s plays in the latest completed deal. Let players select any completed deal, seat and phase, step through decisions and return without advancing the match or losing their selection. Keep an unfinished deal’s hidden cards out of review and export.
+
+- **Human decisions.** Show the actual choice alongside a clearly labeled retrospective recommendation using only what the human knew then. Never attribute the advisor’s reasoning to the player.
+- **Computer decisions.** Describe the factors that actually affected the choice. Distinguish facts, inferences and unknowns. Identify forced actions and random tie breaks honestly. Never invent missing reasons. Label omniscient review and later outcomes separately from the original decision.
 
 ### 1.2 Reproduction and simulation
 
-The same version, settings and seed reproduce the deal order. Save complete matches locally for offline replay after closing the browser. Preserve choices, declaration sequence, buried cards, trick plays, settlement, levels and decision evidence. Replay recorded actions without deciding again. Allow a simulated human seat to complete and record an unattended match under identical information limits.
+The same version, settings and seed reproduce the shuffle. Later bankers, levels and play depend on earlier choices. To investigate a specific move, export the completed deals including all human actions and identify the deal and trick. Save complete matches locally for offline replay after closing the browser. Preserve choices, declaration sequence, buried cards, trick plays, settlement, levels and decision evidence. Replay recorded actions without deciding again. Allow an unfinished match to resume locally. Keep unattended simulation available for automated tests under identical information limits. Omit it from the player interface.
 
 ## 2. Complete rules
 
@@ -31,7 +36,11 @@ Use two decks including jokers, 108 cards. Both teams start at 2 and progress th
 
 ### 2.2 Trump declarations, challenges and burial
 
-After receiving each card the recipient may declare or challenge using cards already held, or pass. Once dealing ends, begin a final circuit at the first recipient and continue until four consecutive passes. Declare only a single level card or an identical level pair. A pair beats a single, including self-reinforcement. Equal strength cannot overcall. Jokers cannot declare or challenge, even in pairs. Joker pairs remain playable. Declared cards stay public and in hand. The final declaration sets the trump suit.
+After receiving each card the recipient may declare or challenge using cards already held, or pass. Once dealing ends, begin a final circuit at the first recipient and continue until four consecutive passes. Declare only a single level card or an identical level pair. A pair beats a single. Equal strength cannot overcall. Jokers cannot declare or challenge, even in pairs. Joker pairs remain playable. Declared cards stay public and in hand. The final declaration sets the trump suit.
+
+**Reinforcing your call.** During dealing and the final circuit, the current single-card declarer may pass or reinforce with the identical level pair in the original suit. Only another seat, including the declarer’s partner, may change the suit with a level pair. Once a pair stands, nobody can overcall it. Apply the same restrictions to human input, all computer levels and advice. Distinguish reinforcing from challenging and explain a rejected suit change.
+
+At level 4, East calls 4♦. East may reinforce with 4♦ 4♦ but cannot switch to 4♥ 4♥. If another seat holds 4♥ 4♥, that seat may challenge while the single stands. East can no longer reinforce after that challenge.
 
 If nobody declares, use the match setting.
 
@@ -52,9 +61,9 @@ Play counterclockwise with equal card counts. Follow the effective suit, exhaust
 
 Only a matching shape and length in the led suit can compete, except a seat entirely void in a led ordinary suit may trump with the exact shape and length or discard. Mixed fillers cannot win. Trump beats ordinary cards. Compare highest tier within suit and break ties by earliest play. The winner collects the trick and leads next. Settle when all hands are empty.
 
-### 2.4.1 Compound throws (optional, off by default)
+### 2.4.1 Compound throws
 
-When enabled, a leader may combine distinct components of one effective suit. A single, pair or one complete tractor remains an ordinary lead. When disabled, reject compound leads without penalty.
+A leader may combine distinct components of one effective suit. A single, pair or one complete tractor remains an ordinary lead.
 
 Provisional adjudication details follow.
 

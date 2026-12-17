@@ -97,8 +97,9 @@ function rng(seed) {
   for(const c of String(seed)) a=Math.imul(a^c.charCodeAt(0),16777619)
   return ()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t^=t+Math.imul(t^(t>>>7),61|t);return ((t^(t>>>14))>>>0)/4294967296}
 }
-function create(options={},deck) {
-  const config={seed:String(options.seed??'1'),throws:!!options.throws,fallback:options.fallback==='reveal'?'reveal':'none',bots:(options.bots||['hard','medium','hard','medium']).map(b=>b.toLowerCase()),version:1}
+function create(options={},deck) {return init(options,deck,false)}
+function init(options,deck,legacy) {
+  const config={seed:String(options.seed??'1'),throws:legacy?!!options.throws:true,fallback:options.fallback==='reveal'?'reveal':'none',bots:(options.bots||['hard','medium','hard','medium']).map(b=>b.toLowerCase()),version:legacy?1:2}
   const g={config,levels:[2,2],round:0,banker:null,winner:null,logs:[],results:[]}
   start(g,deck)
   return g
@@ -286,8 +287,65 @@ function candidates(v,random=rng('choices')) {
     seen.add(key);return !validate(v,a)
   })
 }
+// Allocate eight discards across effective suits. Each state holds the
+// cheapest plan for its card count, including whole-suit void bonuses.
+function planBottom(v) {
+  let plans=[{cost:0,cards:[]}]
+  for(let s=0;s<5;s++){
+    const pool=same(v,v.hand,s)
+    const cost=c=>tier(v,c)+points(c)*4+(s===4?48:0)+
+      (tier(v,c)>=11?32:0)+(pool.includes((c+54)%108)?24:0)
+    pool.sort((a,b)=>cost(a)-cost(b))
+    const next=[]
+    for(const p of plans) for(let n=0;n<=Math.min(8-p.cards.length,pool.length);n++){
+      const cards=p.cards.concat(pool.slice(0,n))
+      const value=p.cost+pool.slice(0,n).reduce((a,c)=>a+cost(c),0)-
+        (s!==4&&n&&n===pool.length?42:0)
+      if(!next[cards.length]||value<next[cards.length].cost)
+        next[cards.length]={cards,cost:value}
+    }
+    plans=next
+  }
+  return plans[8].cards
+}
+
+// Failing to follow every card proves a void. With enough cards of
+// the led suit, failure to match a simple pair proves no such pair remains.
+function memory(v) {
+  const voids=Array(4).fill(0), noPair=Array(4).fill(0)
+  for(const t of v.tricks){
+    const s=t.lead.s
+    for(const m of t.moves.slice(1)){
+      if(m.cards.some(c=>effective(v,c)!==s)) voids[m.seat]|=1<<s
+      else if(t.lead.shape.length===1&&t.lead.shape[0]===2&&!pairs(m.cards).length)
+        noPair[m.seat]|=1<<s
+    }
+  }
+  return {voids,noPair}
+}
+function countPool(v,known){
+  const high=[-1,-1,-1,-1,-1], pair=high.slice(), left=high.map(()=>0)
+  for(let c=0;c<108;c++) if(!known.has(c)){
+    const s=effective(v,c),r=tier(v,c)
+    left[s]++
+    high[s]=Math.max(high[s],r)
+    if(c<54&&!known.has(c+54))pair[s]=Math.max(pair[s],r)
+  }
+  return {high,pair,left}
+}
+// Research IDs remain available to reproduce the league without changing
+// saved difficulty names. Only the public three levels appear in the UI.
 function policy(v,difficulty='hard') {
-  const easy=difficulty==='easy',hard=difficulty==='hard'
+  const strategy = {easy:'simple',medium:'original',hard:'throw'}[difficulty] || difficulty
+  const decision = strategyPolicy(v,strategy)
+  decision.why.difficulty = difficulty
+  return decision
+}
+function strategyPolicy(v,difficulty) {
+  const tempo=difficulty==='tempo'
+  const plan=tempo||['plan','count','infer','throw','control'].includes(difficulty)
+  const counting=plan&&difficulty!=='plan', infer=tempo||['infer','throw','control'].includes(difficulty), control=tempo||difficulty==='control'
+  const easy=difficulty==='random',hard=difficulty==='original'||difficulty==='basic'||difficulty==='simple'||plan
   // A reproducible tie stream, keyed by legal observations only.
   const random=rng([v.round,v.phase,v.seat,v.dealt,v.passes,v.hand.join('.')].join('/'))
   const choose=(entries)=>{
@@ -318,6 +376,7 @@ function policy(v,difficulty='hard') {
     const cost=c=>tier(v,c)+(effective(v,c)===4?35:0)+(hard?points(c)*5+(v.hand.includes((c+54)%108)?12:0)+(tier(v,c)===11?14:0):0)
     const sortedBy=f=>v.hand.map(c=>[c,f(c)]).sort((a,b)=>a[1]-b[1]).map(a=>a[0])
     const first=sortedBy(easy?random:cost)
+    if(plan) return {cards:planBottom(v),why:{difficulty,reason:'voidPlan'}}
     const alt=first.slice(0,7).concat(first[8])
     return {cards:first.slice(0,8),why:{difficulty,reason:easy?'random':hard?'burySafe':'buryLow',alt,other:'swap'}}
   }
@@ -329,6 +388,18 @@ function policy(v,difficulty='hard') {
       let ceiling=-1
       for(let c=0;c<108;c++) if(!out.has(c)&&effective(v,c)===s) ceiling=Math.max(ceiling,tier(v,c))
       const safe=same(v,v.hand,s).filter(c=>tier(v,c)>=ceiling)
+      if(control||difficulty==='throw'){
+        const unseen=[]
+        for(let c=0;c<108;c++)if(!out.has(c)&&effective(v,c)===s)unseen.push(c)
+        const hand=same(v,v.hand,s)
+        // Only add whole groups. Recheck the combined shape after merging.
+        const block=parts(v,hand).filter(group=>group.length===1?top(v,group)>=ceiling:
+          !runs(v,unseen,group.length/2).some(r=>top(v,r)>top(v,group))).flat()
+        const shape=parts(v,block)
+        if(block.length>safe.length&&shape.length>1&&shape.every(group=>
+          group.length===1?top(v,group)>=ceiling:!runs(v,unseen,group.length/2).some(r=>top(v,r)>top(v,group))))
+          options.push(block)
+      }
       if(safe.length>1&&parts(v,safe).length>1) options.push(safe)
     }
   }
@@ -340,9 +411,12 @@ function policy(v,difficulty='hard') {
   const links=hard?[0,1,2,3,4].flatMap(s=>runs(v,same(v,v.hand,s),2)):[]
   const played=v.tricks.flatMap(t=>t.moves.flatMap(m=>m.cards))
   const known=new Set(played.concat(v.hand,v.buried))
+  const mem=infer?memory(v):null
+  if(counting) for(const m of v.trick) for(const c of m.cards) known.add(c)
+  const pool=counting?countPool(v,known):null
   const bestInSuit=[0,1,2,3,4].map(s=>{
     let max=-1
-    if(hard&&!led) for(let c=0;c<108;c++) if(!known.has(c)&&effective(v,c)===s) max=Math.max(max,tier(v,c))
+    if(hard&&!led&&difficulty!=='basic') for(let c=0;c<108;c++) if(!known.has(c)&&effective(v,c)===s) max=Math.max(max,tier(v,c))
     return max
   })
   return choose(options.map(cards=>{
@@ -353,11 +427,11 @@ function policy(v,difficulty='hard') {
     if(!led) {
       if(v.throws&&cards.length>1&&parts(v,cards).length>1) return {cards,score:hard?128:21,reason:'safeThrow'}
       const long=cards.length>1, clear=high>=bestInSuit[s]
-      if(hard) {
+      if(hard&&difficulty!=='simple') {
         const count=same(v,v.hand,s).length
         const flush=trump&&v.banker%2===mine&&count>=v.hand.length*.42
         score=(clear?40:0)+(long?24:0)+(long||clear?high:-high)-split*23+(trump?flush?15:-22:0)+cards.length*3-(clear?0:pts*1.6)-count*.2
-        reason=clear?'master':long?'shape':flush?'draw':'probe'
+        reason=difficulty==='basic'?'high':clear?'master':long?'shape':flush?'draw':'probe'
         detail=[bestInSuit[s],count]
       } else {score=high+(long?6:0);reason=long?'shape':'high'}
     } else {
@@ -379,6 +453,96 @@ function policy(v,difficulty='hard') {
           reason='save'
         }
         detail=[pending,split]
+      }
+    }
+    if(plan){
+      if(!led){
+        // Cash long combinations before opponents can run out of suit.
+        if(!trump&&cards.length>1) {
+          score+=30+cards.length*3
+          reason='shape'
+        }
+        if(!trump&&cards.length===1&&same(v,v.hand,s).length===1)score+=14
+        if(trump&&cards.length>1&&v.hand.length>6)score-=20
+      } else {
+        const closing=v.trick.length===3
+        const take=winner(v,v.trick.concat({seat:v.seat,cards}))===v.seat
+        if(!partner&&take&&closing) score+=20+pending
+        if(!partner&&!take) score-=split*10
+        if(!partner&&take&&pending===0&&!pts&&s===4&&led.s!==4&&v.hand.length>5)score-=20
+        if(!take&&!partner&&cards.length===1&&s!==4&&led.s!==s&&same(v,v.hand,s).length===1)score+=5
+      }
+    }
+    if(counting&&!led){
+      if(cards.length===2&&pool.pair[s]<high){
+        score+=42+pts*1.6
+        reason='topPair'
+      }
+      if(!trump&&pool.left[s]<5)score-=22+pts
+      if(trump&&pool.left[4]===0)score-=28
+    }
+    if(counting&&led&&cards.length===1&&v.trick.length<3){
+      const take=winner(v,v.trick.concat({seat:v.seat,cards}))===v.seat
+      const current=v.trick.find(m=>m.seat===winner(v)).cards[0]
+      const cs=effective(v,current)
+      if(partner&&!take&&tier(v,current)<pool.high[cs]){
+        score-=pts*4.5
+        reason='risk'
+      }
+      if(!partner&&take&&pending+pts>=5&&high>=pool.high[s]){
+        score+=22
+        reason='cash'
+      }
+    }
+    if(mem){
+      const rivals=[next(v.seat),(v.seat+3)%4]
+      const canCut=(i,s)=>s!==4&&(mem.voids[i]&(1<<s))&&!(mem.voids[i]&16)&&pool.left[4]>0
+      if(!led&&s!==4){
+        if(rivals.some(i=>canCut(i,s)))score-=48+pts*2
+        else if(canCut((v.seat+2)%4,s)){
+          score+=22
+          reason='partnerVoid'
+        }
+        if(cards.length===2&&rivals.every(i=>mem.noPair[i]&(1<<s)))score+=24
+      } else if(led&&partner&&v.trick.length===2&&canCut(next(v.seat),led.s)){
+        score-=pts*5
+        reason='cutRisk'
+      }
+    }
+    if(control){
+      if(!led){
+        if(!trump&&cards.length===1&&high>=pool.high[s]&&!split)score+=30
+        if(trump&&cards.length===1&&high<11&&same(v,v.hand,4).length*3>pool.left[4]+3){
+          score+=38
+          reason='pullTrump'
+        }
+      } else {
+        const take=winner(v,v.trick.concat({seat:v.seat,cards}))===v.seat
+        if(!partner&&take&&pending+pts>0&&v.trick.length<3){
+          score+=high*2
+          reason='contest'
+        }
+        if(!partner&&!take&&trump&&s!==led.s)score-=30
+        if(partner&&!take&&s===4&&s!==led.s)score-=24
+        if(!partner&&take&&pending+pts===0&&v.hand.length>3)score-=18
+      }
+    }
+    if(tempo){
+      // When leading, cash sure winners early, keep strong trumps for
+      // controlling the bottom, and avoid feeding points into a known cut.
+      if(!led){
+        const cuts=[next(v.seat),(v.seat+3)%4].some(i=>
+          (mem.voids[i]&(1<<s))&&!(mem.voids[i]&16)&&pool.left[4])
+        if(!trump&&cuts)score-=30
+        if(!trump&&cards.length===1&&high<pool.high[s]&&pts)score-=30
+        if(!trump&&cards.length===2&&high>=pool.pair[s])score+=25
+        if(trump&&high>=12&&v.hand.length>5)score-=30
+      } else {
+        const take=winner(v,v.trick.concat({seat:v.seat,cards}))===v.seat
+        if(!take&&!partner&&trump&&high>=12)score-=25
+        if(!partner&&take&&pending+pts>=10&&v.trick.length<3)score+=high
+        if(partner&&v.trick.length===3&&!take)score+=pts*4
+        if(!partner&&take&&v.trick.length===3&&pending+pts===0)score-=18
       }
     }
     if(hard&&links.length) {
@@ -403,7 +567,7 @@ function simulate(config) {
 }
 function record(g) { return {config:g.config,logs:g.logs} }
 function replay(data,end=data.logs.length) {
-  const g=create(data.config,data.logs[0].deck)
+  const g=init(data.config,data.logs[0].deck,data.config.version===1)
   for(let i=1;i<end;i++) {
     const event=data.logs[i]
     act(g,event.cards,event.why,event)
@@ -411,5 +575,5 @@ function replay(data,end=data.logs.length) {
   return g
 }
 return {SUITS,RANKS,suit,rank,face,name,points,sum,effective,tier,sorted,parts,runs,follows,strengths,power,winner,multiplier,advancement,
-  create,perspective,validate,declarations,candidates,policy,act,step,simulate,record,replay,settle,remove,same,top}
+  memory,countPool,planBottom,create,perspective,validate,declarations,candidates,policy,act,step,simulate,record,replay,settle,remove,same,top}
 })

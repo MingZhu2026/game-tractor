@@ -1,6 +1,6 @@
 const app=document.querySelector('#app'), modal=document.querySelector('#modal')
 const seed=()=>Math.floor(Math.random()*9e6+1e6).toString()
-let g=null, selected=[], draft={bots:['hard','medium','hard','medium'],seed:seed(),fallback:'none',throws:false}
+let g=null, selected=[], draft={bots:['hard','medium','hard','medium'],seed:seed(),fallback:'none'}
 let sound=storage.getItem('tractor-sound')!=='off',audio,timer,thinking=false,waiting=false,stopped=false,advice=null
 const key='tractor-v1-live', archive='tractor-v1-'
 const get=k=>{try{return JSON.parse(storage.getItem(k))}catch{return null}}
@@ -38,11 +38,10 @@ const split=(a,b)=>'<div class="split"><span>'+a+'</span><strong>'+b+'</strong><
 function home(){
  let bots=[2,3,1].map(i=>'<div class="bot">'+portrait(i)+'<div><b>'+who(i)+'</b><small>'+role(i)+(i===2?'':' · '+t('Rival','对手'))+'</small></div><select aria-label="'+role(i)+'" data-bot="'+i+'">'+['easy','medium','hard'].map(d=>'<option value="'+d+'" '+(d===draft.bots[i]?'selected':'')+'>'+difficulty(d)+'</option>').join('')+'</select></div>').join('')
  let hero='<div class="fan">'+['A♣','A♦','K♥','A♠','A♥'].map((s,i)=>'<div class="heroCard '+(i===0||i===3?'':'red')+'" style="--rot:'+((i-2)*16)+'deg"><b>'+s[0]+'<br>'+s[1]+'</b>'+(i===2?medallion()+portrait(2,true):'<em>'+s[1]+'</em>')+'<b>'+s[0]+'<br>'+s[1]+'</b></div>').join('')+'</div>'
- return '<section class="lobby"><div class="hero">'+hero+'<h1>'+t('Tractor','双升')+'</h1><div class="sub">'+t('DOUBLE SHENGJI','拖拉机 · TRACTOR')+'</div></div>'+
+ return '<section class="lobby"><div class="hero">'+hero+'<h1>'+t('Tractor','双升')+'</h1><div class="sub">'+t('DOUBLE SHENGJI','拖拉机 · TRACTOR')+' · v0.2.0'+'</div></div>'+
  '<div class="panel">'+(resumable?btn('resume',t('Resume match','继续比赛')+icon('next'),'gold full'):'')+
  '<h2>'+t('New match','新比赛')+'</h2>'+bots+
  '<div class="options"><label>'+t('If nobody declares','无人叫主时')+'<select id="fallback"><option value="none">'+t('No trump suit','无主')+'</option><option value="reveal" '+(draft.fallback==='reveal'?'selected':'')+'>'+t('Bottom reveal','亮底定主')+'</option></select></label>'+
- '<label>'+t('Compound throws','允许甩牌')+'<input id="throws" type="checkbox" '+(draft.throws?'checked':'')+'></label>'+
  '<label>'+t('Deal seed','发牌种子')+'<span><input inputmode="numeric" maxlength="12" aria-label="'+t('Deal seed','发牌种子')+'" value="'+draft.seed+'" id="seed">'+btn('dice',icon('dice'),'nav','aria-label="'+t('Random seed','随机种子')+'"')+'</span></label></div>'+
  btn('begin',t('Start match','开始比赛')+icon('next'),'gold full')+
  '</div></section>'
@@ -259,7 +258,6 @@ document.addEventListener('change',e=>{
  const el=e.target
  if(el.dataset.bot)draft.bots[el.dataset.bot]=el.value
  if(el.id==='fallback')draft.fallback=el.value
- if(el.id==='throws')draft.throws=el.checked
  if(el.id==='reviewSeat'){filterSeat=+el.value;review()}
  if(el.id==='reviewPhase'){filterPhase=el.value;review()}
  if(el.id==='reviewRange')review(+el.value-Number(el.dataset.pos))
@@ -280,7 +278,7 @@ document.addEventListener('click',e=>{
   else begin()
  }
  else if(a==='replace')begin()
- else if(a==='resume'){g=T.replay(resumable);proceed()}
+ else if(a==='resume'){g=T.replay(resumable);g.config.throws=true;g.config.version=2;proceed()}
  else if(a==='card'&&g&&!thinking&&!waiting&&g.turn===0){
   let c=+item.dataset.id
   selected=selected.includes(c)?selected.filter(x=>x!==c):selected.concat(c)

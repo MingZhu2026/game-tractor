@@ -66,3 +66,47 @@ console.log('Tractor rules and offline replay tests passed.')
  T.step(game)
  assert.equal(game.trump,1)
 }
+
+// Throws are a rule, including when a caller passes the retired setting.
+assert.equal(T.create({throws:false}).config.throws,true)
+{
+ const g=T.create({seed:'memory'})
+ Object.assign(g,{level:2,trump:3,phase:'play',banker:0,turn:0,
+   hands:[[12,6,60],[34,35,36],[1,2,3],[16,17,18]],buried:[]})
+ const v=T.perspective(g)
+ assert.equal(T.validate(v,[12,6,60]),'')
+ const known=new Set([12,6,60,7,8,9,10,11])
+ const pool=T.countPool(v,known)
+ assert.equal(pool.pair[0],4)
+ assert.equal(pool.high[0],11) // other ace is still unseen
+ const prior={lead:{s:0,shape:[2]},moves:[
+   {seat:0,cards:[4,58]},{seat:1,cards:[1,2]},
+   {seat:2,cards:[5,20]},{seat:3,cards:[8,62]}]}
+ const m=T.memory({...v,tricks:[prior]})
+ assert.equal(m.voids[2],1)
+ assert.equal(m.noPair[1],1)
+ assert.equal(m.noPair[3],0)
+ assert.equal(m.voids[1],0)
+ // No higher pair can be made, even though higher singletons remain.
+ const history={lead:{s:0,shape:[1]},moves:[7,8,9,10,11].map(c=>({seat:1,cards:[c]}))}
+ const choice=T.policy({...v,tricks:[history]},'hard')
+ assert.equal(choice.why.reason,'safeThrow')
+ assert.equal(choice.cards.length,3)
+ T.act(g,choice.cards)
+ assert.deepEqual(g.penalties,[0,0])
+}
+{
+ const g=T.create({seed:'public-view',fallback:'reveal'})
+ while(g.phase!=='play')T.step(g)
+ T.step(g)
+ const seat=g.turn
+ const before=T.policy(T.perspective(g))
+ const a=(seat+1)%4,b=(seat+2)%4
+ ;[g.hands[a],g.hands[b]]=[g.hands[b],g.hands[a]]
+ g.config.seed='unrelated'
+ g.deck.reverse()
+ if(seat!==g.banker) g.buried=[]
+ const v=T.perspective(g)
+ assert.ok(!('deck' in v)&&!('seed' in v)&&!('hands' in v))
+ assert.deepEqual(T.policy(v),before)
+}

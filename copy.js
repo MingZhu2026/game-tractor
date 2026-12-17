@@ -34,11 +34,18 @@ const whyText=(code,d=[])=>({
  respect:t('A teammate already controls trump. Reinforcement would spend a challenge opportunity.','本队已控制主花色，优先保留反主机会。'),
  declare:t('Prefer the strongest available declaration.','优先选择最强的叫主方式。'),
  pass:t('Keep the present declaration unchanged.','保留当前叫主。'),
+ voidPlan:t('I weighed clearing a short suit against burying points, strong cards, trumps or pairs. Clearing a suit can let me trump it later.','扣底时权衡断门与保留分牌、大牌、主牌和对子的价值。断门后可能有机会毙牌。'),
+ topPair:t('No higher pair in this suit can be made from the unseen cards. A trump pair may still win.','未见牌无法组成更大的同门对子，副牌对子仍可能被主对毙掉。'),
+ risk:t('A higher card in this suit is still possible. Giving points to my partner here carries a risk.','外面可能还有更大的同门牌，此时给搭档送分有风险。'),
+ cash:t('Take the points with a card that no higher single in this suit can beat. An opponent may still trump a side suit.','用同门未见牌中没有更大单张能压过的牌抢分，副牌仍可能被毙。'),
+ partnerVoid:t('My partner ran out of this suit earlier. They may be able to trump it.','搭档之前已显示这门牌出完了，现在可能有机会毙牌。'),
+ cutRisk:t('The next player has shown a void and may trump. Consider keeping points back.','下家已显示断门，可能毙牌，考虑先保住分牌。'),
+ pullTrump:t('With plenty of trumps, draw out opposing trumps.','主牌充足，调主消耗对方主牌。'),
  burySafe:t('Keep points out of the bottom and protect trumps, high cards and pairs. This may leave weak side suits.','按分值、主牌、牌力和对子加权保留，避免底牌有分，但可能留下弱副牌。'),
  buryLow:t('Save trumps and high cards. A bottom with points is vulnerable.','优先保留主牌和大牌，底牌有分会有风险。'),
  swap:t('Exchange the last discard with the next candidate.','将最后一张底牌换成下一张候选牌。'),
  master:t('No higher card of this suit is unaccounted for. A void player may still trump an ordinary suit.','已知该花色没有更大的牌在外。若为副牌，缺门者仍可能毙牌。'),
- safeThrow:t('Every component is at least as high as any unseen card in this suit. A complete trump response may still win.','每组都不低于该花色未知牌的最高点数，仍可能被完整主牌组合毙掉。'),
+ safeThrow:t('The unseen cards cannot form a higher matching group in this suit. A complete trump response may still win.','该花色未见牌无法组成更大的同型牌组，仍可能被完整主牌组合毙掉。'),
  tractorLead:t('Lead connected pairs together to force a tractor response where possible.','连对一起领出，迫使能跟拖拉机的人跟出。'),
  splitRun:t('This response breaks a tractor. The choice accounts for that cost after following suit and shape.','此跟牌会拆散拖拉机。先满足跟牌要求，再权衡拆牌代价。'),
  shape:t('A pair or tractor restricts qualifying responses. It spends multiple cards.','对子或拖拉机能限制对方争墩的牌型，但消耗多张手牌。'),
@@ -54,21 +61,23 @@ const whyText=(code,d=[])=>({
 })[code]||''
 function help() {
  return t(`<h3>Two against two</h3>You and Jin sit opposite. Play counterclockwise. Your levels start at 2 and advance independently to ace. Win by banking at ace and holding the other team below 80.
+<h3>Computer players</h3>Easy favors higher leads. Medium tracks high cards and protects pairs and tractors. Hard also plans the bottom, counts possible pairs and remembers who ran out of each suit. Hints use Hard.
 <h3>Call trump</h3>Each of two decks includes both jokers. Receive 25 cards each. After each card the recipient can call with a level card or identical level pair. A pair beats a single. You may reinforce your own single only with a pair in the same suit while your call still stands. No jokers. Forced passes are automatic. After dealing, four consecutive passes end the final circuit. The final caller banks the first deal, or the first recipient if nobody calls. Later calls change only trump.
 <p>Without a call, use no trump suit or reveal the third card from the bottom, per setup. A revealed joker means no trump suit. The banker picks up all eight and locks away eight of 33.</p>
 <h3>Play a trick</h3>Gold marks trumps. High to low, big joker (BJ), small joker (SJ), trump level, other levels tied, then A–2 of trump suit skipping the level. Without a trump suit all levels tie. Ordinary suits skip the level too.
 <p>Banker leads a single, identical pair or tractor (consecutive pairs in one effective suit). At level 5, fours connect to sixes. Adjacent trump tiers connect, ties never do.</p>
 <p>Play equal counts. Exhaust the led suit before filling freely. Match pairs and tractors if possible. Otherwise repeatedly follow with the longest runs that fit, then pairs and singles. Only an exact match competes. If entirely void, a matching trump play beats ordinary cards. Earlier ties win. Winner leads next.</p>
-<h3>Optional throws</h3>Combine groups of one suit. Longest tractors come first, then pairs and singles. If any other hand, even your partner’s, can beat a component in suit, lose 10 per attempted card. Lead the weakest beatable component, shorter on ties. Follow successful throws in component order. Compare complete matches by trump, length then strongest within length.
+<h3>Compound throws</h3>Combine groups of one suit. Longest tractors come first, then pairs and singles. If any other hand, even your partner’s, can beat a component in suit, lose 10 per attempted card. Lead the weakest beatable component, shorter on ties. Follow successful throws in component order. Compare complete matches by trump, length then strongest within length.
 <h3>Score</h3>Fives count 5, tens and kings 10. Only challengers’ captures count. If challengers take the last trick, add buried points ×2 for a single, ×4 for a pair, ×2 raised to (pair count + 1) for a tractor, or × twice the card count for a successful throw. Add bankers’ penalties and subtract challengers’ penalties once.
 <p>At 0 or below, bankers advance 3. At 5–35 advance 2, at 40–75 advance 1. Banker’s partner takes over. At 80+, the next player banks and their team advances once per full 40 above 80. Advancement stops at ace.</p>`,
  `<h3>双人合作</h3>你与对面金虎组队，逆时针出牌。双方从2级分别升到A。坐庄打A并让闲家得分低于80即获胜。
+<h3>电脑难度</h3>简单偏好大牌领出。中等会记大牌，保护对子和拖拉机。困难还会规划扣底，推算外面可能的对子，记住各家断门情况。出牌提示使用困难策略。
 <h3>叫主与扣底</h3>两副牌含大小王，每人25张。每发一张，收牌者可用单张级牌或相同级牌对子叫主。只能用对子反单张，本人只能在自己的亮主仍有效时，用原花色级牌对子自保，不能换花色。王不能叫主。无选择时自动过。发完再叫，连续四人过则结束。首局最后叫主者坐庄，无人叫主则首位收牌者坐庄，以后叫主只改主花色。
 <p>无人叫主时按设置无主或亮底部倒数第三张，亮出王则无主。庄家拿八张底牌，再从33张中扣八张，不可更改。</p>
 <h3>打牌</h3>金色标记主牌。主牌从大到小为大王、小王、主级牌、并列副级牌、主花色A到2跳过级牌。无主时所有级牌并列。副牌也跳过级牌。
 <p>庄家首出单张、相同对子或同花色连续对子组成的拖拉机。打5时4和6相连。相邻主牌级别可连，相同级别不可连。</p>
 <p>跟出相同张数，优先跟足同花色，不够才自由补牌。有拖拉机、对子须跟，否则依次跟能放下的最长连对，再跟对子和单张。完整同型才可争墩。完全缺门时可用同型主牌毙副牌。相同大小先出为大。胜者领出下一墩。</p>
-<h3>可选甩牌</h3>同花色可组合，先分最长拖拉机，再分对子和单张。任一他家包括搭档能用同花色同型压过一组，按尝试总张数每张罚10分，只出能被压过的最小组，同点选短组。成功则依序跟牌，完整同型按主副、长度、同长度从大到小比较。
+<h3>甩牌</h3>同花色可组合，先分最长拖拉机，再分对子和单张。任一他家包括搭档能用同花色同型压过一组，按尝试总张数每张罚10分，只出能被压过的最小组，同点选短组。成功则依序跟牌，完整同型按主副、长度、同长度从大到小比较。
 <h3>积分与升级</h3>5计5分，10和K计10分。仅计闲家得分。闲家末墩取胜则底分另乘倍数，单张2、对子4、拖拉机2的（对数加1）次方、成功甩牌为总张数两倍。庄方罚分加上，闲方罚分扣除。
 <p>闲家得分不超过0，庄方升3级，5–35升2级，40–75升1级，搭档接庄。80及以上由下家接庄，超过80后每满40升1级。最高升至A。</p>`)
 }
