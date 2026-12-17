@@ -38,7 +38,7 @@ const split=(a,b)=>'<div class="split"><span>'+a+'</span><strong>'+b+'</strong><
 function home(){
  let bots=[2,3,1].map(i=>'<div class="bot">'+portrait(i)+'<div><b>'+who(i)+'</b><small>'+role(i)+(i===2?'':' · '+t('Rival','对手'))+'</small></div><select aria-label="'+role(i)+'" data-bot="'+i+'">'+['easy','medium','hard'].map(d=>'<option value="'+d+'" '+(d===draft.bots[i]?'selected':'')+'>'+difficulty(d)+'</option>').join('')+'</select></div>').join('')
  let hero='<div class="fan">'+['A♣','A♦','K♥','A♠','A♥'].map((s,i)=>'<div class="heroCard '+(i===0||i===3?'':'red')+'" style="--rot:'+((i-2)*16)+'deg"><b>'+s[0]+'<br>'+s[1]+'</b>'+(i===2?medallion()+portrait(2,true):'<em>'+s[1]+'</em>')+'<b>'+s[0]+'<br>'+s[1]+'</b></div>').join('')+'</div>'
- return '<section class="lobby"><div class="hero">'+hero+'<h1>'+t('Tractor','双升')+'</h1><div class="sub">'+t('DOUBLE SHENGJI','拖拉机 · TRACTOR')+' · v1.0.0'+'</div></div>'+
+ return '<section class="lobby"><div class="hero">'+hero+'<h1>'+t('Tractor','双升')+'</h1><div class="sub">'+t('DOUBLE SHENGJI','拖拉机 · TRACTOR')+' · v1.0.1'+'</div></div>'+
  '<div class="panel">'+(resumable?btn('resume',t('Resume match','继续比赛')+icon('next'),'gold full'):'')+
  '<h2>'+t('New match','新比赛')+'</h2>'+bots+
  '<div class="options"><label>'+t('If nobody declares','无人叫主时')+'<select id="fallback"><option value="none">'+t('No trump suit','无主')+'</option><option value="reveal" '+(draft.fallback==='reveal'?'selected':'')+'>'+t('Bottom reveal','亮底定主')+'</option></select></label>'+
@@ -59,7 +59,7 @@ function card(c,hand=false) {
  return hand?btn('card',inner,cls,'data-id="'+c+'" aria-pressed="'+selected.includes(c)+'" aria-label="'+cnCard(c)+(trump?' '+suit(4):'')+'"'):'<div class="'+cls+'">'+inner+'</div>'
 }
 function stack(cs) {return '<div class="stack" style="--n:'+cs.length+'">'+cs.map(c=>card(c)).join('')+'</div>'}
-function shape(a) {return a.length>1?t('Throw','甩牌'):a[0]===1?t('Single','单张'):a[0]===2?t('Pair','对子'):t('Tractor','拖拉机')}
+function shape(a) {return a.length>1?t('Throw','甩牌'):a[0]===1?t('Single','单张'):a[0]===2?t('Pair','对子'):a[0]===4?t('Tractor','拖拉机'):t('Tank','坦克')}
 function status(){
  if(waiting)return who(g.last.winner)+t(' won the trick','赢墩')+' · '+g.last.points+t(' pts','分')
  if(thinking)return who(g.turn)+' · '+phaseLabel(g.phase)
@@ -69,7 +69,7 @@ function status(){
  if(g.lead)return t('Follow','跟牌')+' '+suit(g.lead.s)+' · '+shape(g.lead.shape)+' · '+selected.length+'/'+g.trick[0].cards.length
  if(!selected.length)return t('Your lead','请领出')
  if(new Set(selected.map(c=>T.effective(g,c))).size>1)return t('Mixed suits','花色不同')
- const a=T.parts(g,selected)
+ const a=T.parts(g,selected).map(group=>group.length)
  return shape(a)+' · '+selected.length+(a.length>1?(g.config.throws?t(' · Risk ',' · 风险 ')+10*selected.length:t(' · Off',' · 已关闭')):'')
 }
 function seat(i){
@@ -190,7 +190,8 @@ function analysisText(v,event) {
  if(!why)return '<p>'+t('Human choice. No decision evidence recorded.','真人选择，无决策依据记录。')+'</p>'
  const pending=T.sum(v.trick.flatMap(m=>m.cards))
  const fact=v.phase==='play'?(v.lead?who(T.winner(v))+t(' ahead · ','领先 · ')+pending+t(' points on table','分在桌面'):t('Leading the trick','本墩领出')):v.phase==='bury'?t('Banker holds 33 cards','庄家持33张牌'):v.declared?who(v.declared.seat)+' · '+names(v.declared.cards):t('No declaration','无人叫主')
- return split(t('Observed','已知'),fact)+'<h3>'+t('Reason','依据')+'</h3><p>'+whyText(why.reason,why.detail)+'</p>'+
+ const pattern=v.phase==='play'&&!v.lead&&cards.length ? split(t('Lead','领出'),shape(T.parts(v,cards).map(group=>group.length))) : ''
+ return pattern+split(t('Observed','已知'),fact)+'<h3>'+t('Reason','依据')+'</h3><p>'+whyText(why.reason,why.detail)+'</p>'+
  (why.tie?'<p>'+t('Equal scores. A seeded tie-break chose between them.','候选分数相同，按可复现随机数选择。')+'</p>':'')+
  (why.alt?'<details><summary>'+t('Compare · ','比较 · ')+names(why.alt)+'</summary><p>'+whyText(why.other,why.other==='support'?[T.same({...v,trump:-1},v.hand,T.suit(why.alt[0])).length]:why.detail)+'</p>'+comparison(v,cards,why.alt)+'</details>':'')+
  '<p>'+t('Unknown · Other hands and future actions. Estimates use only this seat’s observations.','未知 · 他人手牌及后续行动。估计只根据该座位可见信息。')+'</p>'

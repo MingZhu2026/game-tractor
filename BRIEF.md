@@ -55,6 +55,8 @@ Trumps descend from big joker, small joker, trump-suit level, other levels tied,
 
 Lead a single, an identical pair or a tractor of two or more consecutive pairs in one effective suit. Use actual rank steps. At level 5, fours and sixes connect. Equal ranks cannot connect to one another. Adjacent trump tiers connect, including off-suit level, main level and the two joker tiers.
 
+Two pairs on consecutive tiers in one effective suit form a Tractor. Three or more form a Super Tractor (Tank). With a trump suit, the top steps are big joker → small joker → trump-suit level → any one off-suit level → trump ace (king at ace level). Each step needs two identical cards. Tied off-suit levels cannot chain together. Match the full length when possible. A Tank is one play, with bottom multipliers of ×16, ×32 and ×64 for three, four and five pairs.
+
 ### 2.4 Following and winning
 
 Play counterclockwise with equal card counts. Follow the effective suit, exhausting it before filling a shortage freely. Follow a pair with a pair if possible. Follow a tractor with an equal-length tractor if possible. Otherwise take the longest available consecutive pairs that fit, repeat on the remainder, then supply pairs and singles. Choose freely between equal lengths.

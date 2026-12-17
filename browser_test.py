@@ -12,8 +12,20 @@ with sync_playwright() as p:
  def click(a):page.locator('[data-action="'+a+'"]').first.click()
  assert page.locator('[data-action="sim"]').count()==0
  assert page.locator('#throws').count()==0
- assert 'v1.0.0' in page.locator('body').inner_text()
+ assert 'v1.0.1' in page.locator('body').inner_text()
  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+ assert page.evaluate('''()=>{
+   const prev=g,lang=zh
+   g={...T.create(),turn:0,level:5,trump:3,phase:"play"}
+   const cs=[53,52,42,3,51].flatMap(c=>[c,c+54])
+   const labels=[]
+   for(zh of [false,true])for(const n of [2,4,6,8,10]){
+     selected=cs.slice(0,n)
+     labels.push(status().split(" · ")[0])
+   }
+   selected=[];g=prev;zh=lang
+   return labels
+ }''')==['Pair','Tractor','Tank','Tank','Tank','对子','拖拉机','坦克','坦克','坦克']
  page.fill('#seed','2417787')
  click('begin')
  assert page.evaluate('g.config.throws')

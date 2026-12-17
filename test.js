@@ -110,3 +110,39 @@ assert.equal(T.create({throws:false}).config.throws,true)
  assert.ok(!('deck' in v)&&!('seed' in v)&&!('hands' in v))
  assert.deepEqual(T.policy(v),before)
 }
+
+// All four trump boundaries, including when the ace is itself the level.
+{
+ const double=c=>[c,c+54]
+ for(let level=2;level<=14;level++) for(let trump=0;trump<4;trump++){
+  const main=13*trump+level-2
+  const off=[0,1,2,3].filter(s=>s!==trump).map(s=>13*s+level-2)
+  const v={level,trump}
+  for(const other of off){
+   const chain=[53,52,main,other,13*trump+(level===14?11:12)]
+   for(let n=2;n<=5;n++) for(let i=0;i<=5-n;i++){
+    const cards=chain.slice(i,i+n).flatMap(double)
+    assert.deepEqual(T.parts(v,cards).map(a=>a.length),[2*n])
+    assert.equal(T.multiplier([2*n]),2**(n+1))
+   }
+   assert.equal(T.runs({...v,trump:-1},[53,52,other].flatMap(double),3).length,1)
+  }
+  assert.equal(T.runs(v,off.flatMap(double),2).length,0)
+  assert.equal(T.runs(v,[53,main].flatMap(double),2).length,0)
+ }
+ const g=T.create()
+ const chain=[53,52,42,3,51].flatMap(double)
+ Object.assign(g,{level:5,trump:3,banker:0,phase:'play',turn:0,
+   hands:[chain.concat(double(16)),[],[],[]]})
+ const choice=T.policy(T.perspective(g))
+ assert.equal(choice.why.reason,'tankLead')
+ assert.equal(choice.cards.length,10)
+ T.act(g,choice.cards)
+ assert.deepEqual(g.lead.shape,[10])
+ assert.deepEqual(g.penalties,[0,0])
+ const follow={...T.perspective(g),hand:chain.concat(double(45)),
+   trick:[{seat:0,cards:[46,47,48].flatMap(double)}],lead:{s:4,shape:[6]}}
+ assert.equal(T.validate(follow,chain.slice(0,6)),'')
+ assert.ok(T.validate(follow,[53,52,45].flatMap(double)))
+ assert.equal(T.winner(follow,follow.trick.concat({seat:1,cards:chain.slice(0,6)})),1)
+}

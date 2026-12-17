@@ -1,11 +1,11 @@
 {
   "name": "Tractor",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "run": "RUN-0007",
-  "factoryCommit": "2c0d4c013032559df7d074d5d6b7a2172a9f0c14",
+  "factoryCommit": "15205b71e9884bab98a510cd428a422867e53285",
   "input": "BRIEF.md",
-  "sha256": "59ff131c48c6bc448d5645aa5d85f6e14c2d81d8687f834d5854ab347c07a7d2",
+  "sha256": "90b36e178d85a0fe198160cb15d83c7507f799245a18c92efb14b2ad9303add9",
   "originalModel": "gpt-6.3-astra",
   "entry": "index.html",
-  "baseline": "v0.1.0"
+  "baseline": "v1.0.0"
 }

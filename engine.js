@@ -11,7 +11,9 @@ const points = c => suit(c)===4 ? 0 : rank(c)===5?5:[10,13].includes(rank(c))?10
 const sum = cards => cards.reduce((n,c)=>n+points(c),0)
 const effective = (g,c) => rank(c)===g.level||suit(c)===g.trump?4:suit(c)
 function tier(g,c) {
-  if(suit(c)===4) return 12+(g.trump>=0?2:1)+face(c)-52
+  // 11 = highest ordinary trump (A, or K at ace level), 12 = any
+  // off-suit level, 13 = main level. No-trump omits the main level.
+  if(suit(c)===4) return (g.trump>=0?14:13)+face(c)-52
   if(rank(c)===g.level) return suit(c)===g.trump?13:12
   return rank(c)-2-(rank(c)>g.level?1:0)
 }
@@ -28,7 +30,7 @@ function runs(g,cs,n) {
   const out=[]
   function extend(path,r) {
     if(path.length===n*2) {out.push(path);return}
-    for(const c of ps) if(tier(g,c)===r) extend(path.concat(c,c+54),r+1)
+    for(const c of ps) if(effective(g,c)===effective(g,path[0])&&tier(g,c)===r) extend(path.concat(c,c+54),r+1)
   }
   for(const c of ps) extend([c,c+54],tier(g,c)+1)
   return out.sort((a,b)=>top(g,b)-top(g,a))
@@ -409,6 +411,14 @@ function strategyPolicy(v,difficulty) {
   const partner=led&&winner(v)%2===mine
   // Each adjacent pair link is valuable. Forced follows stay in the legal set.
   const links=hard?[0,1,2,3,4].flatMap(s=>runs(v,same(v,v.hand,s),2)):[]
+  // Keep all equal-length alternatives. Several off-suit level pairs can
+  // fill the same step, but only one belongs in any given Tank.
+  const tanks=[]
+  if(links.length>=2) for(let s=0;s<=4;s++){
+    const pool=same(v,v.hand,s)
+    if(pool.length<6||!runs(v,pool,3).length) continue
+    tanks.push(longest(v,pool,pool.length))
+  }
   const played=v.tricks.flatMap(t=>t.moves.flatMap(m=>m.cards))
   const known=new Set(played.concat(v.hand,v.buried))
   const mem=infer?memory(v):null
@@ -424,8 +434,11 @@ function strategyPolicy(v,difficulty) {
     const split=cards.filter(c=>v.hand.includes((c+54)%108)&&!cards.includes((c+54)%108)).length
     const expense=cards.reduce((total,c)=>total+tier(v,c)+(effective(v,c)===4?16:0),0)
     let score,reason,detail
+    const breaksTank=tanks.some(paths=>!paths.some(path=>
+      path.every(c=>cards.includes(c))||path.every(c=>!cards.includes(c))))
     if(!led) {
-      if(v.throws&&cards.length>1&&parts(v,cards).length>1) return {cards,score:hard?128:21,reason:'safeThrow'}
+      if(v.throws&&cards.length>1&&parts(v,cards).length>1)
+        return {cards,score:(hard?128:21)-(breaksTank?160:0),reason:breaksTank?'splitTank':'safeThrow'}
       const long=cards.length>1, clear=high>=bestInSuit[s]
       if(hard&&difficulty!=='simple') {
         const count=same(v,v.hand,s).length
@@ -547,9 +560,12 @@ function strategyPolicy(v,difficulty) {
     }
     if(hard&&links.length) {
       const broken=links.some(run=>run.some(c=>cards.includes(c))&&!run.every(c=>cards.includes(c)))
-      if(broken) score-=led?32:120
+      const tankLead=!led&&cards.length>=6&&!breaksTank
+      if(tankLead) {score+=70;reason='tankLead'}
+      else if(broken) score-=led?32:120
       else if(!led&&cards.length>=4) {score+=20;reason='tractorLead'}
       if(broken&&led) reason='splitRun'
+      if(breaksTank) {score-=led?36:100;reason='splitTank'}
     }
     return {cards,score,reason,detail}
   }))

@@ -1,12 +1,12 @@
 # Tractor · 双升
 
-[Play Tractor online · 在线玩拖拉机](https://mingzhu2026.github.io/game-tractor/?v=1.0.0)
+[Play Tractor online · 在线玩拖拉机](https://mingzhu2026.github.io/game-tractor/?v=1.0.1)
 
 Open **index.html** in a modern browser. The single file contains the game, all artwork, rules in English and Simplified Chinese, and synthesized sound. It needs no installation or network. Use the same browser profile and file location to resume. Device storage permissions and quota affect saves. Private browsing can discard them.
 
-## v1.0.0 · Stable release
+## v1.0.1 · Stable release
 
-[Download the offline game](https://mingzhu2026.github.io/game-tractor/Tractor-1.0.0.zip) · [Original release](https://github.com/MingZhu2026/game-tractor/releases/tag/v0.1.0) · [Reproduce the strategy tests](research/README.md)
+[Download the offline game](https://mingzhu2026.github.io/game-tractor/Tractor-1.0.1.zip) · [Original release](https://github.com/MingZhu2026/game-tractor/releases/tag/v0.1.0) · [Reproduce the strategy tests](research/README.md)
 
 | Level | Decisions |
 |---|---|
@@ -17,6 +17,12 @@ Open **index.html** in a modern browser. The single file contains the game, all 
 Hints and retrospective advice use Hard. Jin starts on Hard, Felix and Olive on Medium. Select all Hard to try the strongest opposition.
 
 始终允许甩牌。简单主要按牌力领出，中等沿用原版困难策略，困难会规划扣底、记牌、推断各家断门及缺对情况，并寻找安全甩牌机会。金虎默认困难，两位对手默认中等。可分别调整难度。
+
+## Tanks · 坦克
+
+Two pairs on consecutive tiers in one effective suit form a Tractor. Three or more form a Super Tractor (Tank). With a trump suit, the top steps are big joker → small joker → trump-suit level → any one off-suit level → trump ace (king at ace level). Each step needs two identical cards. Tied off-suit levels cannot chain together. Match the full length when possible. A Tank is one play, with bottom multipliers of ×16, ×32 and ×64 for three, four and five pairs.
+
+同一门相邻两对为拖拉机，连续三对及以上为超级拖拉机（坦克）。有主花色时，从大到小依次相连：大王 → 小王 → 正级 → 任一副级 → 主 A（打 A 时为主 K）。每档必须是两张完全相同的牌，不同花色的副级平级，不能彼此相连。能跟足同长度时必须跟足。坦克是单一牌型，三、四、五连对抠底分别乘 16、32、64。
 
 ## Play
 
